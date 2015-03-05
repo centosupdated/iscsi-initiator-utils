@@ -1,4 +1,4 @@
-From 0e6cb00eac013c270741ee2bdb9427ccc62ad705 Mon Sep 17 00:00:00 2001
+From b1526306e413f0874d608637cd2a9f6571ea4d32 Mon Sep 17 00:00:00 2001
 From: Adheer Chandravanshi <adheer.chandravanshi@qlogic.com>
 Date: Mon, 24 Feb 2014 03:14:18 -0500
 Subject: [PATCH] iscsiadm: Fix the compile time warning
@@ -27,5 +27,5 @@ index 36617ab..389f4b8 100644
  	ipc->ctldev_close();
  
 -- 
-1.8.3.1
+1.9.3
 

@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 21%{?dist}
+Release: 29%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -81,10 +81,23 @@ Patch64: 0064-ISCSIUIO-Removed-the-auto-generated-COPYING-file.patch
 Patch68: 0068-iscsiuio-fix-compilation.patch
 Patch69: 0069-Add-missing-DESTDIR.patch
 Patch70: 0070-iscsi-tools-set-non-negotiated-params-early.patch
+Patch71: 0071-iscsiadm-Fix-the-hostno-check-for-stats-submode-of-h.patch
+Patch72: 0072-iscsiadm-Fix-the-compile-time-warning.patch
+Patch74: 0074-iscsid-Fix-handling-of-iscsi-async-events.patch
+Patch75: 0075-be2iscsi-Fix-MaxXmitDataLenght-of-the-driver.patch
+Patch76: 0076-Fix-StatSN-in-Open-iSCSI-Stack.patch
+Patch77: 0077-iscsid-retry-login-for-ISCSI_ERR_HOST_NOT_FOUND.patch
+Patch78: 0078-iscsid-Fix-double-close-of-mgmt-ipc-fd.patch
+Patch79: 0079-iscsiadm-Initialize-param_count-in-set_host_chap_inf.patch
+Patch81: 0081-iscsiadm-make-iface.ipaddress-optional-in-iface-conf.patch
+Patch82: 0082-Remove-unused-variable-path.patch
+Patch83: 0083-Parse-origin-value-from-iBFT.patch
+Patch84: 0084-isns-Add-docs-for-deregistering-discovery-domains.patch
+Patch114: 0114-fix-regression-in-iscsi_tcp-iface-binding.patch
 
 # not (yet) upstream merged
-Patch131: 0131-iscsiadm-Fix-the-hostno-check-for-stats-submode-of-h.patch
-Patch132: 0132-iscsiadm-Fix-the-compile-time-warning.patch
+Patch130: 0130-guard-against-NULL-ptr-during-discovery-from-unexpec.patch
+Patch140: 0140-add-discovery-as-a-valid-mode-in-iscsiadm.8.patch
 Patch143: 0143-idmb_rec_write-check-for-tpgt-first.patch
 Patch145: 0145-idbm_rec_write-seperate-old-and-new-style-writes.patch
 Patch146: 0146-idbw_rec_write-pick-tpgt-from-existing-record.patch
@@ -109,6 +122,9 @@ Patch166: 0166-start-socket-listeners-on-iscsiadm-command.patch
 Patch167: 0167-Revert-iscsiadm-return-error-when-login-fails.patch
 Patch168: 0168-update-handling-of-boot-sessions.patch
 Patch169: 0169-update-iscsi.service-for-boot-session-recovery.patch
+Patch170: 0170-fix-systemd-unit-wants.patch
+Patch171: 0171-iscsiuio-strict-aliasing.patch
+Patch172: 0172-move-cleanup-to-seperate-service.patch
 # version string, needs to be updated with each build
 Patch199: 0199-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 
@@ -217,9 +233,22 @@ developing applications that use %{name}.
 %patch68 -p1
 %patch69 -p1
 %patch70 -p1
+%patch71 -p1
+%patch72 -p1
+%patch74 -p1
+%patch75 -p1
+%patch76 -p1
+%patch77 -p1
+%patch78 -p1
+%patch79 -p1
+%patch81 -p1
+%patch82 -p1
+%patch83 -p1
+%patch84 -p1
+%patch114 -p1
 # pending upstream merge
-%patch131 -p1
-%patch132 -p1
+%patch130 -p1
+%patch140 -p1
 %patch143 -p1
 %patch145 -p1
 %patch146 -p1
@@ -244,6 +273,9 @@ developing applications that use %{name}.
 %patch167 -p1
 %patch168 -p1
 %patch169 -p1
+%patch170 -p1
+%patch171 -p1
+%patch172 -p1
 # version string
 %patch199 -p1
 
@@ -259,7 +291,7 @@ cd iscsiuio
 %{configure}
 cd ..
 cd utils/open-isns
-%{configure}
+%{configure} --with-security=no --with-slp=no
 cd ../..
 
 %{__make} OPTFLAGS="%{optflags} %{?__global_ldflags} -DUSE_KMOD -lkmod"
@@ -295,6 +327,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 
 %{__install} -d $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi.service $RPM_BUILD_ROOT%{_unitdir}
+%{__install} -pm 644 etc/systemd/iscsi-shutdown.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.socket $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsiuio.service $RPM_BUILD_ROOT%{_unitdir}
@@ -323,7 +356,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 %post
 /sbin/ldconfig
 
-%systemd_post iscsi.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_post iscsi.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 if [ $1 -eq 1 ]; then
 	if [ ! -f %{_sysconfdir}/iscsi/initiatorname.iscsi ]; then
@@ -332,14 +365,26 @@ if [ $1 -eq 1 ]; then
 	# enable socket activation and persistant session startup by default
 	/bin/systemctl enable iscsi.service >/dev/null 2>&1 || :
 	/bin/systemctl enable iscsid.socket >/dev/null 2>&1 || :
+fi
+
+%post iscsiuio
+%systemd_post iscsiuio.service iscsiuio.socket
+
+if [ $1 -eq 1 ]; then
 	/bin/systemctl enable iscsiuio.socket >/dev/null 2>&1 || :
 fi
 
 %preun
-%systemd_preun iscsi.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_preun iscsi.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+
+%preun iscsiuio
+%systemd_preun iscsiuio.service iscsiuio.socket
 
 %postun
 /sbin/ldconfig
+%systemd_postun
+
+%postun iscsiuio
 %systemd_postun
 
 %triggerun -- iscsi-initiator-utils < 6.2.0.873-1
@@ -360,6 +405,36 @@ fi
 /bin/systemctl try-restart iscsid.service >/dev/null 2>&1 || :
 /bin/systemctl try-restart iscsi.service >/dev/null 1>&1 || :
 
+%triggerun iscsiuio -- iscsi-initiator-utils < 6.2.0.873-1
+# enable socket activation
+/bin/systemctl enable iscsiuio.socket >/dev/null 2>&1 || :
+
+%triggerun -- iscsi-initiator-utils < 6.2.0.873-22
+# prior to 6.2.0.873-22 iscsi.service was missing a Wants=remote-fs-pre.target
+# this forces remote-fs-pre.target active if needed for a clean shutdown/reboot
+# after upgrading this package
+if [ $1 -gt 0 ]; then
+    /usr/bin/systemctl -q is-active iscsi.service
+    if [ $? -eq 0 ]; then
+        /usr/bin/systemctl -q is-active remote-fs-pre.target
+        if [ $? -ne 0 ]; then
+            SRC=`/usr/bin/systemctl show --property FragmentPath remote-fs-pre.target | cut -d= -f2`
+            DST=/run/systemd/system/remote-fs-pre.target
+            if [ $SRC != $DST ]; then
+                cp $SRC $DST
+            fi
+            sed -i 's/RefuseManualStart=yes/RefuseManualStart=no/' $DST
+            /usr/bin/systemctl daemon-reload >/dev/null 2>&1 || :
+            /usr/bin/systemctl start remote-fs-pre.target >/dev/null 2>&1 || :
+        fi
+    fi
+fi
+
+%triggerun -- iscsi-initiator-utils < 6.2.0.873-26
+if [ $1 -gt 0 ]; then
+    systemctl start iscsi-shutdown.service >/dev/null 2>&1 || :
+fi
+
 %files
 %doc README
 %dir %{_sharedstatedir}/iscsi
@@ -372,6 +447,7 @@ fi
 %ghost %{_var}/lock/iscsi
 %ghost %{_var}/lock/iscsi/lock
 %{_unitdir}/iscsi.service
+%{_unitdir}/iscsi-shutdown.service
 %{_unitdir}/iscsid.service
 %{_unitdir}/iscsid.socket
 %{_libexecdir}/iscsi-mark-root-nodes
@@ -403,6 +479,35 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Fri Jan 30 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-29
+- 1166713 1187792 add missing ExecStart, only newer systemd lets that be optional for oneshot services
+
+* Thu Jan 15 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-28
+- 1180100 scriptlets were never split out properly for the iscsiuio subpackage
+
+* Thu Jan 15 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-27
+- 1168556 fix regression in network interface binding
+
+* Mon Jan 12 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-26
+- 1166713 created iscsi-shutdown.service to ensure that session cleanup happens
+
+* Thu Dec 11 2014 Andy Grover <agrover@redhat.com> - 6.2.0.873-25
+- Add --with-slp=no for #1088020
+
+* Tue Nov 18 2014 Chris Leech <cleech@redhat.com> - 6.2.0.873-24
+- 1040343 segfault from unexpected netlink event during discovery
+- inhibit strict aliasing optimizations in iscsiuio, rpmdiff error
+
+* Tue Oct 21 2014 Chris Leech <cleech@redhat.com> - 6.2.0.873-23
+- make sure to pass --with-security=no to isns configure (#1088020)
+
+* Wed Sep 24 2014 Chris Leech <cleech@redhat.com> - 6.2.0.873-22
+- 1081798 retry login on host not found error
+- 1111925 ignore iscsiadm return in iscsi.service
+- 1126524 make sure systemd order against remote mounts is correct
+- 963039 add discovery as a valid mode in iscsiadm.8
+- sync with upstream
+
 * Tue Mar 18 2014 Chris Leech <cleech@redhat.com> - 6.2.0.873-21
 - 1069825
 - boot session handling improvements

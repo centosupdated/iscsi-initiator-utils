@@ -1,4 +1,4 @@
-From be8702e609fdfd417547f758cb88956066b63023 Mon Sep 17 00:00:00 2001
+From 8c287d6b8c1edf51c2f91878d72822d33aa8348b Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:38:45 -0800
 Subject: use var for config
@@ -12,7 +12,7 @@ Subject: use var for config
  5 files changed, 33 insertions(+), 31 deletions(-)
 
 diff --git a/README b/README
-index 90e2074..9cc62ca 100644
+index 0ac4529..e7c7bf5 100644
 --- a/README
 +++ b/README
 @@ -156,8 +156,7 @@ Usage: iscsid [OPTION]
@@ -25,7 +25,7 @@ index 90e2074..9cc62ca 100644
  
  Configuration is contained in directories for:
  
-@@ -467,7 +466,7 @@ a scsi_host per HBA port).
+@@ -475,7 +474,7 @@ a scsi_host per HBA port).
  To manage both types of initiator stacks, iscsiadm uses the interface (iface)
  structure. For each HBA port or for software iscsi for each network
  device (ethX) or NIC, that you wish to bind sessions to you must create
@@ -34,7 +34,7 @@ index 90e2074..9cc62ca 100644
  
  Prep:
  
-@@ -501,29 +500,29 @@ Running:
+@@ -509,29 +508,29 @@ Running:
  iface0 qla4xxx,00:c0:dd:08:63:e8,20.15.0.7,default,iqn.2005-06.com.redhat:madmax
  iface1 qla4xxx,00:c0:dd:08:63:ea,20.15.0.9,default,iqn.2005-06.com.redhat:madmax
  
@@ -69,7 +69,7 @@ index 90e2074..9cc62ca 100644
  
  iface.transport_name = tcp
  iface.hwaddress = 00:C0:DD:08:63:E7
-@@ -573,7 +572,7 @@ cxgb3i.00:07:43:05:97:07 cxgb3i,00:07:43:05:97:07,<empty>,<empty>,<empty>
+@@ -581,7 +580,7 @@ cxgb3i.00:07:43:05:97:07 cxgb3i,00:07:43:05:97:07,<empty>,<empty>,<empty>
  qla4xxx.00:0e:1e:04:8b:2e qla4xxx,00:0e:1e:04:8b:2e,<empty>,<empty>,<empty>
  
  
@@ -78,7 +78,7 @@ index 90e2074..9cc62ca 100644
  The format is:
  
  iface_name transport_name,hwaddress,ipaddress,net_ifacename,initiatorname
-@@ -659,7 +658,7 @@ need a seperate network connection to the target for discovery purposes.
+@@ -667,7 +666,7 @@ need a seperate network connection to the target for discovery purposes.
  *This will be fixed in the next version of open-iscsi*
  
  For compatibility reasons, when you run iscsiadm to do discovery, it
@@ -87,7 +87,7 @@ index 90e2074..9cc62ca 100644
  tcp for the iface.transport and it will bind the portals that are discovered
  so that they will be logged in through those ifaces. This behavior can also
  be overriden by passing in the interfaces you want to use. For the case
-@@ -677,7 +676,7 @@ we do not bind a session to a iface, then you can use the special iface
+@@ -685,7 +684,7 @@ we do not bind a session to a iface, then you can use the special iface
  
  iscsiadm -m discoverydb -t st -p ip:port -I default --discover -P 1
  
@@ -96,7 +96,7 @@ index 90e2074..9cc62ca 100644
  not pass anything into iscsiadm, running iscsiadm will do the default
  behavior, where we allow the network subsystem to decide which
  device to use.
-@@ -719,7 +718,7 @@ To now log into targets it is the same as with sofware iscsi. See section
+@@ -727,7 +726,7 @@ To now log into targets it is the same as with sofware iscsi. See section
  
  	    ./iscsiadm -m discoverydb -t st -p 192.168.1.1:3260 --discover
  
@@ -105,7 +105,7 @@ index 90e2074..9cc62ca 100644
  	ID [portal = 192.168.1.1:3260 and type = sendtargets. If found it
  	will perform discovery using the settings stored in the record.
  	If a record does not exist, it will be created using the iscsid.conf
-@@ -728,7 +727,7 @@ To now log into targets it is the same as with sofware iscsi. See section
+@@ -736,7 +735,7 @@ To now log into targets it is the same as with sofware iscsi. See section
  	The argument to -p may also be a hostname instead of an address.
  	    ./iscsiadm -m discoverydb -t st -p smoehost --discover
  
@@ -114,7 +114,7 @@ index 90e2074..9cc62ca 100644
  	interfaces using software iscsi. If any are found then nodes found
  	during discovery will be setup so that they can logged in through
  	those interfaces. To specify a specific iface, pass the
-@@ -784,7 +783,7 @@ To now log into targets it is the same as with sofware iscsi. See section
+@@ -792,7 +791,7 @@ To now log into targets it is the same as with sofware iscsi. See section
  	This command will perform discovery, but not manipulate the node DB.
  
    - SendTargets iSCSI Discovery with a specific interface. If you
@@ -123,7 +123,7 @@ index 90e2074..9cc62ca 100644
  	then you can pass them in during discovery:
  
  	     ./iscsiadm -m discoverydb -t sendtargets -p 192.168.1.1:3260 \
-@@ -1145,8 +1144,8 @@ where targetname is the name of the target and ip_address:port is the address
+@@ -1193,8 +1192,8 @@ where targetname is the name of the target and ip_address:port is the address
  and port of the portal. tpgt, is the portal group tag of
  the portal, and is not used in iscsiadm commands except for static
  record creation. And iface name is the name of the iscsi interface
@@ -134,7 +134,7 @@ index 90e2074..9cc62ca 100644
  Default here is iscsi_tcp/tcp to be used over which ever NIC the
  network layer decides is best.
  
-@@ -1261,7 +1260,7 @@ If set, iscsid will perform discovery to the address every
+@@ -1309,7 +1308,7 @@ If set, iscsid will perform discovery to the address every
  discovery.isns.discoveryd_poll_inval or
  discovery.sendtargets.discoveryd_poll_inval seconds,
  and it will log into any portals found from the discovery source using
@@ -144,10 +144,10 @@ index 90e2074..9cc62ca 100644
  Note that for iSNS the poll_interval does not have to be set. If not set,
  iscsid will only perform rediscovery when it gets a SCN from the server.
 diff --git a/doc/iscsiadm.8 b/doc/iscsiadm.8
-index 6b15fcd..30811bd 100644
+index 05793b2..334520a 100644
 --- a/doc/iscsiadm.8
 +++ b/doc/iscsiadm.8
-@@ -101,7 +101,7 @@ This option is only valid for ping submode.
+@@ -103,7 +103,7 @@ This option is only valid for ping submode.
  .TP
  \fB\-I\fR, \fB\-\-interface=\fI[iface]\fR
  The interface argument specifies the iSCSI interface to use for the operation.
@@ -156,16 +156,16 @@ index 6b15fcd..30811bd 100644
  iSCSI (qla4xxx) the iface config must have the hardware address
  (iface.hwaddress = port's MAC address)
  and the driver/transport_name (iface.transport_name). The iface's name is
-@@ -178,7 +178,7 @@ If no other options are specified: for \fIdiscoverydb\fR and \fInode\fR, all
- of their respective records are displayed; for \fIsession\fR, all active
- sessions and connections are displayed; for \fIfw\fR, all boot firmware
- values are displayed; for \fIhost\fR, all iSCSI hosts are displayed; and
--for \fIiface\fR, all ifaces setup in /etc/iscsi/ifaces are displayed.
-+for \fIiface\fR, all ifaces setup in /var/lib/iscsi/ifaces are displayed.
+@@ -180,7 +180,7 @@ If no other options are specified: for \fIdiscovery\fR, \fIdiscoverydb\fR and
+ \fInode\fR, all of their respective records are displayed; for \fIsession\fR,
+ all active sessions and connections are displayed; for \fIfw\fR, all boot
+ firmware values are displayed; for \fIhost\fR, all iSCSI hosts are displayed;
+-and for \fIiface\fR, all ifaces setup in /etc/iscsi/ifaces are displayed.
++and for \fIiface\fR, all ifaces setup in /var/lib/iscsi/ifaces are displayed.
  
  .TP
  \fB\-n\fR, \fB\-\-name=\fIname\fR
-@@ -562,10 +562,10 @@ The configuration file read by \fBiscsid\fR and \fBiscsiadm\fR on startup.
+@@ -565,10 +565,10 @@ The configuration file read by \fBiscsid\fR and \fBiscsiadm\fR on startup.
  The file containing the iSCSI InitiatorName and InitiatorAlias read by
  \fBiscsid\fR and \fBiscsiadm\fR on startup.
  .TP
@@ -179,10 +179,10 @@ index 6b15fcd..30811bd 100644
  
  .SH "SEE ALSO"
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 634e547..4bb9810 100644
+index ce9fb6a..c3c8de5 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -2721,9 +2721,9 @@ free_info:
+@@ -2919,9 +2919,9 @@ free_info:
  int idbm_init(idbm_get_config_file_fn *fn)
  {
  	/* make sure root db dir is there */
@@ -196,7 +196,7 @@ index 634e547..4bb9810 100644
  			return errno;
  		}
 diff --git a/usr/idbm.h b/usr/idbm.h
-index 5e4038d..1e9b132 100644
+index b9020fe..b89ddff 100644
 --- a/usr/idbm.h
 +++ b/usr/idbm.h
 @@ -29,12 +29,13 @@
@@ -235,5 +235,5 @@ index 01f7074..f396918 100644
  struct iface_rec;
  struct list_head;
 -- 
-1.8.1.4
+1.9.3
 

@@ -1,4 +1,4 @@
-From 8de8ce551cbdb1250b696a5eedc5cff2b68e71e8 Mon Sep 17 00:00:00 2001
+From f2ecc22d3cb0473b117a33e048a5a56cd8e9e46d Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 24 Feb 2014 03:14:17 -0500
 Subject: [PATCH] iscsiadm: Fix the hostno check for stats submode of host mode
@@ -26,5 +26,5 @@ index 3cde8d1..36617ab 100644
  					rc = ISCSI_ERR_INVAL;
  					break;
 -- 
-1.8.3.1
+1.9.3
 
