@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 29%{?dist}
+Release: 32%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -94,6 +94,10 @@ Patch82: 0082-Remove-unused-variable-path.patch
 Patch83: 0083-Parse-origin-value-from-iBFT.patch
 Patch84: 0084-isns-Add-docs-for-deregistering-discovery-domains.patch
 Patch114: 0114-fix-regression-in-iscsi_tcp-iface-binding.patch
+Patch125: open-iscsi-2.0.873-125-iscsid-safe-session-logout.patch
+Patch126: open-iscsi-2.0.873-126-iscsid-don-t-re-read-config-file-for-every-session-l.patch
+Patch127: open-iscsi-2.0.873-fix-device-path-canonicalization-by-using-libmount-c.patch
+Patch128: open-iscsi-2.0-873-safe-logout-flashnode.patch
 
 # not (yet) upstream merged
 Patch130: 0130-guard-against-NULL-ptr-during-discovery-from-unexpec.patch
@@ -128,7 +132,7 @@ Patch172: 0172-move-cleanup-to-seperate-service.patch
 # version string, needs to be updated with each build
 Patch199: 0199-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 
-BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel
+BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel
 # For dir ownership
 Requires: %{name}-iscsiuio >= %{version}-%{release}
 Requires(post): systemd
@@ -164,120 +168,7 @@ The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
 %prep
-%setup -q -n open-iscsi-%{open_iscsi_version}-%{open_iscsi_build}
-# upstream patches
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
-%patch23 -p1
-%patch24 -p1
-%patch25 -p1
-%patch26 -p1
-%patch27 -p1
-%patch28 -p1
-%patch29 -p1
-%patch30 -p1
-%patch31 -p1
-%patch32 -p1
-%patch33 -p1
-%patch34 -p1
-%patch35 -p1
-%patch36 -p1
-%patch37 -p1
-%patch38 -p1
-%patch39 -p1
-%patch40 -p1
-%patch41 -p1
-%patch42 -p1
-%patch43 -p1
-%patch44 -p1
-%patch45 -p1
-%patch46 -p1
-%patch47 -p1
-%patch48 -p1
-%patch49 -p1
-%patch50 -p1
-%patch51 -p1
-%patch52 -p1
-%patch53 -p1
-%patch54 -p1
-%patch55 -p1
-%patch56 -p1
-%patch57 -p1
-%patch58 -p1
-%patch59 -p1
-%patch60 -p1
-%patch61 -p1
-%patch62 -p1
-%patch63 -p1
-%patch64 -p1
-%patch68 -p1
-%patch69 -p1
-%patch70 -p1
-%patch71 -p1
-%patch72 -p1
-%patch74 -p1
-%patch75 -p1
-%patch76 -p1
-%patch77 -p1
-%patch78 -p1
-%patch79 -p1
-%patch81 -p1
-%patch82 -p1
-%patch83 -p1
-%patch84 -p1
-%patch114 -p1
-# pending upstream merge
-%patch130 -p1
-%patch140 -p1
-%patch143 -p1
-%patch145 -p1
-%patch146 -p1
-%patch147 -p1
-%patch149 -p1
-%patch150 -p1
-# distro specific modifications
-%patch151 -p1
-%patch152 -p1
-%patch153 -p1
-%patch154 -p1
-%patch155 -p1
-%patch156 -p1
-%patch159 -p1
-%patch160 -p1
-%patch161 -p1
-%patch162 -p1
-%patch163 -p1
-%patch164 -p1
-%patch165 -p1
-%patch166 -p1
-%patch167 -p1
-%patch168 -p1
-%patch169 -p1
-%patch170 -p1
-%patch171 -p1
-%patch172 -p1
-# version string
-%patch199 -p1
+%autosetup -p1 -n open-iscsi-%{open_iscsi_version}-%{open_iscsi_build}
 
 # change exec_prefix, there's no easy way to override
 %{__sed} -i -e 's|^exec_prefix = /$|exec_prefix = %{_exec_prefix}|' Makefile
@@ -479,6 +370,16 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Fri Jul 24 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-32
+- 1235684 apply safe_logout setting to flashnode sessions as well
+  but only when logging out by session id, not by flashnode index
+
+* Tue Jul 21 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-31
+- 1235684 fix safe logout DM name canonicalization, use libmount cache
+
+* Mon Jul 06 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-30
+- 1235684 add iscsid safe logout option
+
 * Fri Jan 30 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-29
 - 1166713 1187792 add missing ExecStart, only newer systemd lets that be optional for oneshot services
 

@@ -1,7 +1,7 @@
-From c255c2cd43afeaefa428237a3200f02fb238d89e Mon Sep 17 00:00:00 2001
+From da244b1fbbbe9c0ebc6e3f6083e1aa72c09f7fce Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:37:13 -0800
-Subject: update initscripts and docs
+Subject: [PATCH] update initscripts and docs
 
 ---
  README          |  9 +++------
@@ -10,7 +10,7 @@ Subject: update initscripts and docs
  3 files changed, 18 insertions(+), 18 deletions(-)
 
 diff --git a/README b/README
-index ec22098..2a8319a 100644
+index 06d1b6f..0ac4529 100644
 --- a/README
 +++ b/README
 @@ -74,11 +74,6 @@ the cache sync command will fail.
@@ -25,7 +25,7 @@ index ec22098..2a8319a 100644
  By default the kernel's iSCSI modules will be used. Running:
  
  	make
-@@ -997,7 +992,7 @@ Red Hat or Fedora:
+@@ -1118,7 +1113,7 @@ Red Hat or Fedora:
  -----------------
  To start open-iscsi in Red Hat/Fedora you can do:
  
@@ -34,7 +34,7 @@ index ec22098..2a8319a 100644
  
  To get open-iscsi to automatically start at run time you may have to
  run:
-@@ -1205,6 +1200,8 @@ iscsid will only perform rediscovery when it gets a SCN from the server.
+@@ -1326,6 +1321,8 @@ iscsid will only perform rediscovery when it gets a SCN from the server.
  #   linux-isns (SLES's iSNS server) where it sometimes does not send SCN
  #   events in the proper format, so they may not get handled.
  
@@ -44,7 +44,7 @@ index ec22098..2a8319a 100644
  Example:
  --------
 diff --git a/etc/iscsid.conf b/etc/iscsid.conf
-index ef76dc0..ac1d231 100644
+index 6d9a5c0..7a2e3ca 100644
 --- a/etc/iscsid.conf
 +++ b/etc/iscsid.conf
 @@ -17,10 +17,10 @@
@@ -58,9 +58,9 @@ index ef76dc0..ac1d231 100644
 -iscsid.startup = /sbin/iscsid
 +# iscsid.startup = /sbin/iscsid
  
- 
- #############################
-@@ -36,8 +36,8 @@ iscsid.startup = /sbin/iscsid
+ # Check for active mounts on devices reachable through a session
+ # and refuse to logout if there are any.  Defaults to "No".
+@@ -39,8 +39,8 @@ iscsid.startup = /sbin/iscsid
  # To request that the iscsi initd scripts startup a session set to "automatic".
  # node.startup = automatic
  #
@@ -71,7 +71,7 @@ index ef76dc0..ac1d231 100644
  
  # For "automatic" startup nodes, setting this to "Yes" will try logins on each
  # available iface until one succeeds, and then stop.  The default "No" will try
-@@ -259,28 +259,27 @@ node.conn[0].iscsi.MaxXmitDataSegmentLength = 0
+@@ -262,28 +262,27 @@ node.conn[0].iscsi.MaxXmitDataSegmentLength = 0
  discovery.sendtargets.iscsi.MaxRecvDataSegmentLength = 32768
  
  # To allow the targets to control the setting of the digest checking,
@@ -108,10 +108,10 @@ index ef76dc0..ac1d231 100644
  # For multipath configurations, you may want more than one session to be
  # created on each iface record.  If node.session.nr_sessions is greater
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 4d30aa9..a1d7d37 100644
+index 5731e60..ce9fb6a 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -399,9 +399,13 @@ idbm_recinfo_node(node_rec_t *r, recinfo_t *ri)
+@@ -514,9 +514,13 @@ idbm_recinfo_node(node_rec_t *r, recinfo_t *ri)
  				 IDBM_SHOW, "None", "CRC32C", "CRC32C,None",
  				 "None,CRC32C", num, 1);
  		sprintf(key, CONN_DATA_DIGEST, i);
@@ -126,5 +126,5 @@ index 4d30aa9..a1d7d37 100644
  		__recinfo_int_o2(key, ri, r, conn[i].iscsi.IFMarker, IDBM_SHOW,
  				"No", "Yes", num, 1);
 -- 
-1.7.11.7
+2.1.0
 

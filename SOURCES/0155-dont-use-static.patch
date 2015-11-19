@@ -1,17 +1,17 @@
-From ff224a16d409c4b479b3ac1ff662093cb067e281 Mon Sep 17 00:00:00 2001
+From 0daa5488cfad023c2a333f35ba12e3d8797ba6e9 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 17:04:29 -0800
-Subject: dont use static
+Subject: [PATCH] dont use static
 
 ---
  usr/Makefile | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/usr/Makefile b/usr/Makefile
-index 015f1b9..1669890 100644
+index 5f4fb2f..bbf8568 100644
 --- a/usr/Makefile
 +++ b/usr/Makefile
-@@ -61,7 +61,7 @@ iscsiadm: $(ISCSI_LIB_SRCS) $(DISCOVERY_SRCS) iscsiadm.o session_mgmt.o
+@@ -62,7 +62,7 @@ iscsiadm: $(ISCSI_LIB_SRCS) $(DISCOVERY_SRCS) iscsiadm.o session_mgmt.o mntcheck
  
  iscsistart: $(ISCSI_LIB_SRCS) $(INITIATOR_SRCS) $(FW_BOOT_SRCS) \
  		iscsistart.o statics.o
@@ -21,5 +21,5 @@ index 015f1b9..1669890 100644
  	rm -f *.o $(PROGRAMS) .depend $(LIBSYS)
  
 -- 
-1.7.11.7
+2.1.0
 
