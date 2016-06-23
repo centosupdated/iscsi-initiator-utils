@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 32%{?dist}
+Release: 33%{?dist}.1
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -98,6 +98,9 @@ Patch125: open-iscsi-2.0.873-125-iscsid-safe-session-logout.patch
 Patch126: open-iscsi-2.0.873-126-iscsid-don-t-re-read-config-file-for-every-session-l.patch
 Patch127: open-iscsi-2.0.873-fix-device-path-canonicalization-by-using-libmount-c.patch
 Patch128: open-iscsi-2.0-873-safe-logout-flashnode.patch
+Patch136: 0136-iscsiuio-Correct-the-handling-of-Multi-Function-mode.patch
+Patch137: 0143-iscsiuio-Add-QLogic-Vendor-ID-to-support-newer-NX2-H.patch
+Patch138: 0148-iscsiuio-Get-the-library-to-use-based-on-uio-sysfs-n.patch
 
 # not (yet) upstream merged
 Patch130: 0130-guard-against-NULL-ptr-during-discovery-from-unexpec.patch
@@ -152,7 +155,9 @@ Protocol networks.
 Summary: Userspace configuration daemon required for some iSCSI hardware
 Group: System Environment/Daemons
 License: BSD
-Requires: %{name} = %{version}-%{release}
+Requires: %{name} >= %{version}
+Provides: installer-enhancement = 19.0
+Provides: kernel-modules = 3.10.0-327.el7.x86_64
 
 %description iscsiuio
 The iscsiuio configuration daemon provides network configuration help
@@ -278,28 +283,6 @@ fi
 %postun iscsiuio
 %systemd_postun
 
-%triggerun -- iscsi-initiator-utils < 6.2.0.873-1
-# Save the current service runlevel info
-# User must manually run systemd-sysv-convert --apply iscsid
-# and systemd-sysv-convert --apply iscsi
-# to migrate them to systemd targets
-/usr/bin/systemd-sysv-convert --save iscsi >/dev/null 2>&1 ||:
-/usr/bin/systemd-sysv-convert --save iscsid >/dev/null 2>&1 ||:
-
-# enable socket activation
-/bin/systemctl enable iscsid.socket >/dev/null 2>&1 || :
-/bin/systemctl enable iscsiuio.socket >/dev/null 2>&1 || :
-
-# Run these because the SysV package being removed won't do them
-/sbin/chkconfig --del iscsid >/dev/null 2>&1 || :
-/sbin/chkconfig --del iscsi >/dev/null 2>&1 || :
-/bin/systemctl try-restart iscsid.service >/dev/null 2>&1 || :
-/bin/systemctl try-restart iscsi.service >/dev/null 1>&1 || :
-
-%triggerun iscsiuio -- iscsi-initiator-utils < 6.2.0.873-1
-# enable socket activation
-/bin/systemctl enable iscsiuio.socket >/dev/null 2>&1 || :
-
 %triggerun -- iscsi-initiator-utils < 6.2.0.873-22
 # prior to 6.2.0.873-22 iscsi.service was missing a Wants=remote-fs-pre.target
 # this forces remote-fs-pre.target active if needed for a clean shutdown/reboot
@@ -320,8 +303,7 @@ if [ $1 -gt 0 ]; then
         fi
     fi
 fi
-
-%triggerun -- iscsi-initiator-utils < 6.2.0.873-26
+# added in 6.2.0.873-26
 if [ $1 -gt 0 ]; then
     systemctl start iscsi-shutdown.service >/dev/null 2>&1 || :
 fi
@@ -370,6 +352,12 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Tue May 03 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33
+- 1332179 added spec file Provides for 7.2.z package to support DUP request
+
+* Tue Apr 26 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33
+- 1275139 iscsiuio support for multi-function mode NetXtreme2 HBAs
+
 * Fri Jul 24 2015 Chris Leech <cleech@redhat.com> - 6.2.0.873-32
 - 1235684 apply safe_logout setting to flashnode sessions as well
   but only when logging out by session id, not by flashnode index
