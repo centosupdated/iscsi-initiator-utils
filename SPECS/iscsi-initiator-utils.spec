@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 33%{?dist}.1
+Release: 33%{?dist}.2
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -101,6 +101,7 @@ Patch128: open-iscsi-2.0-873-safe-logout-flashnode.patch
 Patch136: 0136-iscsiuio-Correct-the-handling-of-Multi-Function-mode.patch
 Patch137: 0143-iscsiuio-Add-QLogic-Vendor-ID-to-support-newer-NX2-H.patch
 Patch138: 0148-iscsiuio-Get-the-library-to-use-based-on-uio-sysfs-n.patch
+Patch139: open-iscsi-0004-iscsi_tcp-set-SO_LINGER-to-abort-connection-for-e.patch
 
 # not (yet) upstream merged
 Patch130: 0130-guard-against-NULL-ptr-during-discovery-from-unexpec.patch
@@ -352,6 +353,9 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Tue Jun 28 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33.2
+- 1346661 ensure TCP abort on session failure to prevent data corruption with link flap
+
 * Tue May 03 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33
 - 1332179 added spec file Provides for 7.2.z package to support DUP request
 
