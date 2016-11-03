@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 33%{?dist}.2
+Release: 35%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -14,102 +14,20 @@ Source4: 04-iscsi
 Source5: iscsi-tmpfiles.conf
 
 # upstream patches, post last tagged version
-Patch1: 0001-iscsid-fix-iscsid-segfault-during-qla4xxx-login.patch
-Patch2: 0002-ISCSISTART-Bring-up-the-corresponding-network-interf.patch
-Patch3: 0003-iscsi-tools-fix-compile-error-when-OFFLOAD_BOOT_SUPP.patch
-Patch4: 0004-ISCSID-Passing-more-net-params-from-ibft-to-iface.patch
-Patch5: 0005-iscsi-tools-Convert-r-argument-to-an-integer-before-.patch
-Patch6: 0006-Update-README-for-removal-of-DBM-requirement.patch
-Patch7: 0007-iscsid-iscsiadm-fix-abstract-socket-length-in-bind-c.patch
-Patch8: 0008-iscsid-implement-systemd-compatible-socket-activatio.patch
-Patch9: 0009-iscsid-add-example-unit-files-for-systemd.patch
-Patch10: 0010-iscsi-tools-fix-get_random_bytes-error-handling.patch
-Patch11: 0011-ISCSID-Added-socket-communication-hooks-for-uip.patch
-Patch12: 0012-ISCSID-Modified-the-Makefile-for-iscsiuio-compilatio.patch
-Patch13: 0013-ISCSID-Added-iscsiuio-source-to-the-open-iscsi-pkg.patch
-Patch14: 0014-From-Adheer-Chandravanshi-adheer.chandravanshi-qlogi.patch
-Patch15: 0015-Manpage-changes-for-flashnode-submode-support-for-ho.patch
-Patch16: 0016-README-changes-for-flashnode-submode-support-for-hos.patch
-Patch17: 0017-PATCH-1-of-1-correctly-check-return-value-of-nice.patch
-Patch18: 0018-Allow-firmware-mode-to-use-debug-flag.patch
-Patch19: 0019-iscsiadm-return-error-when-login-fails.patch
-Patch20: 0020-iscsiadm-bind-ifaces-to-portals-found-using-isns.patch
-Patch21: 0021-iscsiadm-Check-for-mode-is-not-required-when-creatin.patch
-Patch22: 0022-iscsid-iscsiadm-add-support-for-emulex-one-connect-s.patch
-Patch23: 0023-ISCSIUIO-Updated-iscsiuio-to-version-0.7.8.1b-for-pe.patch
-Patch24: 0024-Fix-discovery-error-return-without-return-value.patch
-Patch25: 0025-iscsid-Fix-strlen-parameter.patch
-Patch26: 0026-iscsiuio-Change-socket-bind-to-use-the-same-struct-s.patch
-Patch27: 0027-Make-rescan-run-in-parallel.patch
-Patch28: 0028-iscsiadm-Correctly-check-for-invalid-hostno-and-flas.patch
-Patch29: 0029-iscsi-tools-Print-additional-session-info-for-flashn.patch
-Patch30: 0030-iscsi-tools-sync-iscsi_if.h-with-kernel-space.patch
-Patch31: 0031-PATCH-v5-1-3-ISCSISTART-Saved-ibft-boot-info-to-the-.patch
-Patch32: 0032-ISCSID-Added-the-extraction-of-the-session-boot-info.patch
-Patch33: 0033-ISCSID-Added-iface-content-override-fix.patch
-Patch34: 0034-iscsi-tools-Bug-fix-on-IPC-address-copy-version-2.patch
-Patch35: 0035-flashnode-Add-support-to-set-ISCSI_FLASHNODE_CHAP_OU.patch
-Patch36: 0036-iscsiadm-Use-x-option-instead-of-v-to-specify-chap_t.patch
-Patch37: 0037-iscsiadm-Man-page-changes-to-use-x-option-for-chap_t.patch
-Patch38: 0038-README-changes-to-use-long-option-index-instead-of-f.patch
-Patch39: 0039-iscsiadm-Add-support-to-set-CHAP-entry-using-host-ch.patch
-Patch40: 0040-iscsi-tools-Correctly-get-username_in-and-password_i.patch
-Patch41: 0041-README-changes-for-adding-support-to-set-CHAP-entry.patch
-Patch42: 0042-iscsi-tools-Setup-iface-conf-file-with-all-iface-att.patch
-Patch43: 0043-iscsi_if.h-Remove-numbers-used-for-network-parameter.patch
-Patch44: 0044-iscsi_if.h-Additional-parameters-for-network-param-s.patch
-Patch45: 0045-iscsi-tools-Use-macro-to-set-IPv4-IPv6-IP-addresses.patch
-Patch46: 0046-iscsi-tools-Use-single-function-to-enable-disable-ne.patch
-Patch47: 0047-iscsi-tools-Use-single-function-to-set-integer-netwo.patch
-Patch48: 0048-iscsi-tools-Ignore-network-parameter-if-not-enabled-.patch
-Patch49: 0049-iscsi-tools-Additional-parameters-for-network-settin.patch
-Patch50: 0050-iscsi-tools-iface-params-should-be-updated-for-node_.patch
-Patch51: 0051-iscsi-tools-Let-default-type-of-iface-be-ipv4.patch
-Patch52: 0052-iscsi-tools-Show-iface-params-based-on-iface-type.patch
-Patch53: 0053-iscsiadm-Added-document-for-description-of-iface-att.patch
-Patch54: 0054-iscsi_tool-Add-offload-host-statistics-support.patch
-Patch55: 0055-README-Updated-for-host-statistics.patch
-Patch56: 0056-iscsiadm.8-Updated-man-page-for-host-statistics.patch
-Patch57: 0057-iscsi-tools-Fix-the-iscsiadm-help-options-for-host-m.patch
-Patch58: 0058-Man-page-correction-for-host-mode-options-of-iscsiad.patch
-Patch59: 0059-ISCSIUIO-Added-tx-doorbell-override-mechanism.patch
-Patch60: 0060-ISCSIUIO-Added-fix-for-the-iface.subnet_mask-decodin.patch
-Patch61: 0061-ISCSIUIO-Added-fix-for-the-ARP-cache-flush-mechanism.patch
-Patch62: 0062-ISCSIUIO-Updated-RELEASE-note-and-version.patch
-Patch63: 0063-ISCSIUIO-Updated-the-configure-file-to-reflect-the-n.patch
-Patch64: 0064-ISCSIUIO-Removed-the-auto-generated-COPYING-file.patch
-Patch68: 0068-iscsiuio-fix-compilation.patch
-Patch69: 0069-Add-missing-DESTDIR.patch
-Patch70: 0070-iscsi-tools-set-non-negotiated-params-early.patch
-Patch71: 0071-iscsiadm-Fix-the-hostno-check-for-stats-submode-of-h.patch
-Patch72: 0072-iscsiadm-Fix-the-compile-time-warning.patch
-Patch74: 0074-iscsid-Fix-handling-of-iscsi-async-events.patch
-Patch75: 0075-be2iscsi-Fix-MaxXmitDataLenght-of-the-driver.patch
-Patch76: 0076-Fix-StatSN-in-Open-iSCSI-Stack.patch
-Patch77: 0077-iscsid-retry-login-for-ISCSI_ERR_HOST_NOT_FOUND.patch
-Patch78: 0078-iscsid-Fix-double-close-of-mgmt-ipc-fd.patch
-Patch79: 0079-iscsiadm-Initialize-param_count-in-set_host_chap_inf.patch
-Patch81: 0081-iscsiadm-make-iface.ipaddress-optional-in-iface-conf.patch
-Patch82: 0082-Remove-unused-variable-path.patch
-Patch83: 0083-Parse-origin-value-from-iBFT.patch
-Patch84: 0084-isns-Add-docs-for-deregistering-discovery-domains.patch
-Patch114: 0114-fix-regression-in-iscsi_tcp-iface-binding.patch
-Patch125: open-iscsi-2.0.873-125-iscsid-safe-session-logout.patch
-Patch126: open-iscsi-2.0.873-126-iscsid-don-t-re-read-config-file-for-every-session-l.patch
-Patch127: open-iscsi-2.0.873-fix-device-path-canonicalization-by-using-libmount-c.patch
-Patch128: open-iscsi-2.0-873-safe-logout-flashnode.patch
-Patch136: 0136-iscsiuio-Correct-the-handling-of-Multi-Function-mode.patch
-Patch137: 0143-iscsiuio-Add-QLogic-Vendor-ID-to-support-newer-NX2-H.patch
-Patch138: 0148-iscsiuio-Get-the-library-to-use-based-on-uio-sysfs-n.patch
-Patch139: open-iscsi-0004-iscsi_tcp-set-SO_LINGER-to-abort-connection-for-e.patch
-
+Patch1: open-iscsi-0001-sync-from-2.0.873.patch
+Patch2: open-iscsi-0002-ARP-table-too-small-when-switches-involved.patch
+Patch3: open-iscsi-0003-Build-system-sort-object-file-lists.patch
+Patch4: open-iscsi-0004-iscsi_tcp-set-SO_LINGER-to-abort-connection-for-e.patch
+Patch5: open-iscsi-0005-iscsiadm-fix-parallel-rescan-handling-of-exit-cod.patch
+Patch6: open-iscsi-0006-iscsistart-support-booting-over-a-VLAN.patch
+Patch7: open-iscsi-0007-iscsid-safe_logout-fix-device-path-canonicalizati.patch
+Patch8: open-iscsi-0008-iscsid-make-safe_logut-session-checks-apply-for-f.patch
+Patch9: open-iscsi-0009-remove-sysfs-attr_list.patch
 # not (yet) upstream merged
-Patch130: 0130-guard-against-NULL-ptr-during-discovery-from-unexpec.patch
-Patch140: 0140-add-discovery-as-a-valid-mode-in-iscsiadm.8.patch
+Patch140: open-iscsi-2.0.873-Revert-ISCSIUIO-Fixed-a-pthread-resc-leak-from-exces.patch
 Patch143: 0143-idmb_rec_write-check-for-tpgt-first.patch
 Patch145: 0145-idbm_rec_write-seperate-old-and-new-style-writes.patch
 Patch146: 0146-idbw_rec_write-pick-tpgt-from-existing-record.patch
-Patch147: 0147-iscsiuio-systemd-socket-activation-support.patch
 Patch149: 0149-update-systemd-service-files-add-iscsi.service-for-s.patch
 Patch150: 0150-iscsi-boot-related-service-file-updates.patch
 # distro specific modifications
@@ -117,26 +35,25 @@ Patch151: 0151-update-initscripts-and-docs.patch
 Patch152: 0152-use-var-for-config.patch
 Patch153: 0153-use-red-hat-for-name.patch
 Patch154: 0154-add-libiscsi.patch
-Patch155: 0155-dont-use-static.patch
 Patch156: 0156-remove-the-offload-boot-supported-ifdef.patch
 Patch159: 0159-iscsiuio-systemd-unit-files.patch
 Patch160: 0160-use-systemctl-to-start-iscsid.patch
 Patch161: 0161-resolve-565245-multilib-issues-caused-by-doxygen.patch
 Patch162: 0162-Don-t-check-for-autostart-sessions-if-iscsi-is-not-u.patch
-Patch163: 0163-fix-order-of-setting-uid-gid-and-drop-supplementary-.patch
 Patch164: 0164-libiscsi-fix-incorrect-strncpy-use.patch
-Patch165: 0165-fix-hardened-build-of-iscsiuio.patch
 Patch166: 0166-start-socket-listeners-on-iscsiadm-command.patch
 Patch167: 0167-Revert-iscsiadm-return-error-when-login-fails.patch
 Patch168: 0168-update-handling-of-boot-sessions.patch
 Patch169: 0169-update-iscsi.service-for-boot-session-recovery.patch
 Patch170: 0170-fix-systemd-unit-wants.patch
-Patch171: 0171-iscsiuio-strict-aliasing.patch
 Patch172: 0172-move-cleanup-to-seperate-service.patch
+# upstream removed internal open-isns, but not taking that here just yet
+# it requires repackaging isns-utils to provide a debug package
+Patch198: keep-open-isns.patch
 # version string, needs to be updated with each build
 Patch199: 0199-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 
-BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel
+BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool
 # For dir ownership
 Requires: %{name}-iscsiuio >= %{version}-%{release}
 Requires(post): systemd
@@ -156,9 +73,7 @@ Protocol networks.
 Summary: Userspace configuration daemon required for some iSCSI hardware
 Group: System Environment/Daemons
 License: BSD
-Requires: %{name} >= %{version}
-Provides: installer-enhancement = 19.0
-Provides: kernel-modules = 3.10.0-327.el7.x86_64
+Requires: %{name} = %{version}-%{release}
 
 %description iscsiuio
 The iscsiuio configuration daemon provides network configuration help
@@ -184,10 +99,12 @@ developing applications that use %{name}.
 # configure sub-packages from here
 # letting the top level Makefile do it will lose setting from rpm
 cd iscsiuio
-%{__chmod} +x configure
+autoreconf --install
 %{configure}
 cd ..
+
 cd utils/open-isns
+chmod +x ./configure
 %{configure} --with-security=no --with-slp=no
 cd ../..
 
@@ -353,11 +270,14 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
-* Tue Jun 28 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33.2
-- 1346661 ensure TCP abort on session failure to prevent data corruption with link flap
+* Thu Aug 18 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-35
+- 1362590 Revert iscsiuio pthread changes that result in a race condition on shutdown
 
-* Tue May 03 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33
-- 1332179 added spec file Provides for 7.2.z package to support DUP request
+* Tue Jun 14 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-34
+- 1322000 ensure TCP abort on session failure to prevent data corruption with link flap
+- 1294964, 1265073, 1213569 iscsiuio update, fix small ARP table issue
+- 1309488 remove broken sysfs cache code to speed up login of many sessions
+- 1330348 sync with upstream Open-iSCSI for minor fixes
 
 * Tue Apr 26 2016 Chris Leech <cleech@redhat.com> - 6.2.0.873-33
 - 1275139 iscsiuio support for multi-function mode NetXtreme2 HBAs

@@ -1,7 +1,7 @@
-From 954a9492b5ed1de5907ad2a7d7cc0ae6215d8fac Mon Sep 17 00:00:00 2001
+From 220f360b81246a45d6246b85f7b6bf4133f3c213 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Tue, 13 Aug 2013 11:34:31 -0700
-Subject: idbm_rec_write, seperate old and new style writes
+Subject: [PATCH] idbm_rec_write, seperate old and new style writes
 
 Duplicates a small bit of code, but easier to understand and extened.
 ---
@@ -9,10 +9,10 @@ Duplicates a small bit of code, but easier to understand and extened.
  1 file changed, 79 insertions(+), 37 deletions(-)
 
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 0a88699..cb6ffd1 100644
+index caec94f..2b4f0da 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -1808,7 +1808,7 @@ mkdir_portal:
+@@ -2000,7 +2000,7 @@ mkdir_portal:
  	return f;
  }
  
@@ -21,15 +21,15 @@ index 0a88699..cb6ffd1 100644
  {
  	struct stat statb;
  	FILE *f;
-@@ -1820,38 +1820,8 @@ static int idbm_rec_write(node_rec_t *rec)
- 		log_error("Could not alloc portal\n");
+@@ -2012,38 +2012,8 @@ static int idbm_rec_write(node_rec_t *rec)
+ 		log_error("Could not alloc portal");
  		return ISCSI_ERR_NOMEM;
  	}
 -
 -	snprintf(portal, PATH_MAX, "%s", NODE_CONFIG_DIR);
 -	if (access(portal, F_OK) != 0) {
 -		if (mkdir(portal, 0660) != 0) {
--			log_error("Could not make %s: %s\n", portal,
+-			log_error("Could not make %s: %s", portal,
 -				  strerror(errno));
 -			rc = ISCSI_ERR_IDBM;
 -			goto free_portal;
@@ -39,7 +39,7 @@ index 0a88699..cb6ffd1 100644
 -	snprintf(portal, PATH_MAX, "%s/%s", NODE_CONFIG_DIR, rec->name);
 -	if (access(portal, F_OK) != 0) {
 -		if (mkdir(portal, 0660) != 0) {
--			log_error("Could not make %s: %s\n", portal,
+-			log_error("Could not make %s: %s", portal,
 -				  strerror(errno));
 -			rc = ISCSI_ERR_IDBM;
 -			goto free_portal;
@@ -60,8 +60,8 @@ index 0a88699..cb6ffd1 100644
  
  	rc = stat(portal, &statb);
  	if (rc) {
-@@ -1872,11 +1842,11 @@ static int idbm_rec_write(node_rec_t *rec)
- 			log_error("Could not convert %s: %s\n", portal,
+@@ -2064,11 +2034,11 @@ static int idbm_rec_write(node_rec_t *rec)
+ 			log_error("Could not convert %s: %s", portal,
  				  strerror(errno));
  			rc = ISCSI_ERR_IDBM;
 -			goto unlock;
@@ -74,8 +74,8 @@ index 0a88699..cb6ffd1 100644
  	}	
  
  mkdir_portal:
-@@ -1887,24 +1857,96 @@ mkdir_portal:
- 			log_error("Could not make dir %s: %s\n",
+@@ -2079,24 +2049,96 @@ mkdir_portal:
+ 			log_error("Could not make dir %s: %s",
  				  portal, strerror(errno));
  			rc = ISCSI_ERR_IDBM;
 -			goto unlock;
@@ -90,7 +90,7 @@ index 0a88699..cb6ffd1 100644
 +/* open_conf: */
  	f = fopen(portal, "w");
  	if (!f) {
- 		log_error("Could not open %s: %sd\n", portal, strerror(errno));
+ 		log_error("Could not open %s: %s", portal, strerror(errno));
  		rc = ISCSI_ERR_IDBM;
 -		goto unlock;
 +		goto free_portal;
@@ -112,7 +112,7 @@ index 0a88699..cb6ffd1 100644
 +
 +	portal = malloc(PATH_MAX);
 +	if (!portal) {
-+		log_error("Could not alloc portal\n");
++		log_error("Could not alloc portal");
 +		return ISCSI_ERR_NOMEM;
 +	}
 +	snprintf(portal, PATH_MAX, "%s/%s/%s,%d", NODE_CONFIG_DIR,
@@ -120,7 +120,7 @@ index 0a88699..cb6ffd1 100644
 +
 +	f = fopen(portal, "w");
 +	if (!f) {
-+		log_error("Could not open %s: %sd\n", portal, strerror(errno));
++		log_error("Could not open %s: %s", portal, strerror(errno));
 +		rc = ISCSI_ERR_IDBM;
 +		goto free_portal;
 +	}
@@ -138,14 +138,14 @@ index 0a88699..cb6ffd1 100644
 +
 +	portal = malloc(PATH_MAX);
 +	if (!portal) {
-+		log_error("Could not alloc portal\n");
++		log_error("Could not alloc portal");
 +		return ISCSI_ERR_NOMEM;
 +	}
 +
 +	snprintf(portal, PATH_MAX, "%s", NODE_CONFIG_DIR);
 +	if (access(portal, F_OK) != 0) {
 +		if (mkdir(portal, 0660) != 0) {
-+			log_error("Could not make %s: %s\n", portal,
++			log_error("Could not make %s: %s", portal,
 +				  strerror(errno));
 +			rc = ISCSI_ERR_IDBM;
 +			goto free_portal;
@@ -155,7 +155,7 @@ index 0a88699..cb6ffd1 100644
 +	snprintf(portal, PATH_MAX, "%s/%s", NODE_CONFIG_DIR, rec->name);
 +	if (access(portal, F_OK) != 0) {
 +		if (mkdir(portal, 0660) != 0) {
-+			log_error("Could not make %s: %s\n", portal,
++			log_error("Could not make %s: %s", portal,
 +				  strerror(errno));
 +			rc = ISCSI_ERR_IDBM;
 +			goto free_portal;
@@ -176,5 +176,5 @@ index 0a88699..cb6ffd1 100644
  free_portal:
  	free(portal);
 -- 
-1.8.1.4
+2.5.5
 

@@ -1,7 +1,7 @@
-From de47306137006436c6bc71a9a60c27287dd1a9e4 Mon Sep 17 00:00:00 2001
+From 2085be92364beeef39f57a27052fc924094be448 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:43:15 -0800
-Subject: add libiscsi
+Subject: [PATCH] add libiscsi
 
 ---
  Makefile                                    |    2 +
@@ -43,10 +43,10 @@ Subject: add libiscsi
  create mode 100644 libiscsi/tests/test_set_auth.c
 
 diff --git a/Makefile b/Makefile
-index 93dcbbf..5e80db9 100644
+index c8cd00e..cf028cf 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -33,6 +33,7 @@ user: utils/open-isns/Makefile iscsiuio/Makefile
+@@ -43,6 +43,7 @@ user: iscsiuio/Makefile
  	$(MAKE) -C usr
  	$(MAKE) -C utils
  	$(MAKE) -C iscsiuio
@@ -54,7 +54,7 @@ index 93dcbbf..5e80db9 100644
  	@echo
  	@echo "Compilation complete                 Output file"
  	@echo "-----------------------------------  ----------------"
-@@ -61,6 +62,7 @@ kernel: force
+@@ -71,6 +72,7 @@ kernel: force
  force: ;
  
  clean:
@@ -3828,20 +3828,20 @@ index 0000000..a21f888
 +	return rc;
 +}
 diff --git a/usr/Makefile b/usr/Makefile
-index 3d8ee22..e731545 100644
+index c1866b6..6d3ce2e 100644
 --- a/usr/Makefile
 +++ b/usr/Makefile
-@@ -31,7 +31,7 @@ endif
- OPTFLAGS ?= -O2 -g
+@@ -30,7 +30,7 @@ endif
+ 
+ CFLAGS ?= -O2 -g
  WARNFLAGS ?= -Wall -Wstrict-prototypes
- CFLAGS += $(OPTFLAGS) $(WARNFLAGS) -I../include -I. -I../utils/open-isns \
--				-D$(OSNAME) $(IPC_CFLAGS)
-+				-D$(OSNAME) $(IPC_CFLAGS) -DISNS_ENABLE
+-CFLAGS += $(WARNFLAGS) -I../include -I. -D$(OSNAME) $(IPC_CFLAGS)
++CFLAGS += $(WARNFLAGS) -I../include -I. -D$(OSNAME) $(IPC_CFLAGS) -DISNS_ENABLE
  PROGRAMS = iscsid iscsiadm iscsistart
  
  # libc compat files
 diff --git a/usr/discovery.c b/usr/discovery.c
-index afce6c0..0c93749 100644
+index 593d226..de8267f 100644
 --- a/usr/discovery.c
 +++ b/usr/discovery.c
 @@ -36,6 +36,7 @@
@@ -3852,14 +3852,15 @@ index afce6c0..0c93749 100644
  #include "log.h"
  #include "idbm.h"
  #include "iscsi_settings.h"
-@@ -50,9 +51,11 @@
+@@ -49,10 +50,12 @@
+ #include "iface.h"
  #include "iscsi_timer.h"
  #include "iscsi_err.h"
- /* libisns includes */
 +#ifdef ISNS_ENABLE
- #include "isns.h"
- #include "paths.h"
- #include "message.h"
+ /* libisns includes */
+ #include <libisns/isns.h>
+ #include <libisns/paths.h>
+ #include <libisns/message.h>
 +#endif
  
  #ifdef SLP_ENABLE
@@ -3881,10 +3882,10 @@ index afce6c0..0c93749 100644
  int discovery_fw(void *data, struct iface_rec *iface,
  		 struct list_head *rec_list)
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 81bce9e..bda31e2 100644
+index 0cffaff..ca63373 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -1709,9 +1709,9 @@ int idbm_print_all_discovery(int info_level)
+@@ -1706,9 +1706,9 @@ int idbm_print_all_discovery(int info_level)
   * fn should return -1 if it skipped the rec, a ISCSI_ERR error code if
   * the operation failed or 0 if fn was run successfully.
   */
@@ -3912,10 +3913,10 @@ index b89ddff..3631262 100644
  				idbm_portal_op_fn *fn, char *targetname);
  extern int idbm_for_each_node(int *found, void *data,
 diff --git a/usr/iscsi_ipc.h b/usr/iscsi_ipc.h
-index 9d26d54..d23754d 100644
+index 5087b5c..a6dc40a 100644
 --- a/usr/iscsi_ipc.h
 +++ b/usr/iscsi_ipc.h
-@@ -165,4 +165,6 @@ struct iscsi_ipc {
+@@ -166,4 +166,6 @@ struct iscsi_ipc {
  			 char *host_stats);
  };
  
@@ -3923,5 +3924,5 @@ index 9d26d54..d23754d 100644
 +
  #endif /* ISCSI_IPC_H */
 -- 
-1.8.3.1
+2.5.5
 
