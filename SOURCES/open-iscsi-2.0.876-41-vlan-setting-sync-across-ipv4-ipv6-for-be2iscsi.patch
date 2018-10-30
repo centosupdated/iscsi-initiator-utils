@@ -1,11 +1,25 @@
-commit ea9c14d9ab10d1070a8d3c032e64bb946a279a02
-Author: Chris Leech <cleech@redhat.com>
-Date:   Thu Nov 30 12:05:28 2017 -0800
+From 2cee7f4a011619480c83d8279fe5d15de6e37ea8 Mon Sep 17 00:00:00 2001
+From: Chris Leech <cleech@redhat.com>
+Date: Fri, 22 Jun 2018 12:25:05 -0700
+Subject: [PATCH 1/1] vlan setting sync across ipv4/ipv6 for be2iscsi
 
-    vlan setting sync for be2iscsi
+be2iscsi exports two ifaces per host port for ipv4 and ipv6 network
+configurations. But, they need to have the same link level configuration
+including vlan settings. If vlan setting are modified in only one iface
+record, then whichever record is applied last (filesystem dependant I
+think) will take effect and things may not work.
+
+This change to iscsiadm applies vlan updates to all records with
+matching MAC addresses if a flag is set on the transport.
+The new transport flag is only set for be2iscsi.
+---
+ usr/iscsiadm.c  | 132 ++++++++++++++++++++++++++++++++++++++++++++------------
+ usr/transport.c |   1 +
+ usr/transport.h |   3 ++
+ 3 files changed, 108 insertions(+), 28 deletions(-)
 
 diff --git a/usr/iscsiadm.c b/usr/iscsiadm.c
-index b30518a293db..f269fc406a13 100644
+index 6245e89d46cb..9083132942e2 100644
 --- a/usr/iscsiadm.c
 +++ b/usr/iscsiadm.c
 @@ -2311,6 +2311,89 @@ static int verify_iface_params(struct list_head *params, struct node_rec *rec)
@@ -98,15 +112,15 @@ index b30518a293db..f269fc406a13 100644
  /* TODO: merge iter helpers and clean them up, so we can use them here */
  static int exec_iface_op(int op, int do_show, int info_level,
  			 struct iface_rec *iface, uint64_t host_no,
-@@ -2319,6 +2402,8 @@ static int exec_iface_op(int op, int do_show, int info_level,
- 	struct host_info hinfo;
+@@ -2320,6 +2403,8 @@ static int exec_iface_op(int op, int do_show, int info_level,
  	struct node_rec *rec = NULL;
  	int rc = 0;
+ 
 +	LIST_HEAD(vlan_params);
 +	struct iscsi_transport *t;
- 
  	switch (op) {
  	case OP_NEW:
+ 		if (!iface) {
 @@ -2381,36 +2466,27 @@ delete_fail:
  		rec = idbm_create_rec(NULL, -1, NULL, -1, iface, 1);
  		if (!rec) {
@@ -189,3 +203,6 @@ index b67776b47288..07027564e46b 100644
  	int (*ep_connect) (struct iscsi_conn *conn, int non_blocking);
  	int (*ep_poll) (struct iscsi_conn *conn, int timeout_ms);
  	void (*ep_disconnect) (struct iscsi_conn *conn);
+-- 
+2.14.4
+

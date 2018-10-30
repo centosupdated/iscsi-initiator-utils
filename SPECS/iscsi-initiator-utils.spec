@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 7%{?dist}
+Release: 10%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -48,7 +48,17 @@ Patch168: 0168-update-handling-of-boot-sessions.patch
 Patch169: 0169-update-iscsi.service-for-boot-session-recovery.patch
 Patch170: 0170-fix-systemd-unit-wants.patch
 Patch172: 0172-move-cleanup-to-seperate-service.patch
-Patch175: be2iscsi-vlan.patch
+Patch175: open-iscsi-2.0.876-41-vlan-setting-sync-across-ipv4-ipv6-for-be2iscsi.patch
+Patch176: 0001-enable-MaxOutstandingR2T-negotiation.patch
+Patch177: open-iscsi-2.0.874-30-iscsiuio-fix-dhcpv6-transaction-id-mismatch-error.patch
+Patch178: open-iscsi-2.0.874-31-iscsiuio-serialize-xmit_mutex-lock-to-prevent-iscsiuio-seg-fault.patch
+Patch179: open-iscsi-2.0.874-32-iscsiuio-allow-ARP-for-non-matching-src-and-dst-addresses.patch
+Patch180: open-iscsi-2.0.874-33-iscsiuio-v0.7.8.4.patch
+Patch181: open-iscsi-2.0.876-3-qedi.c-Removed-unused-linux-ethtool.h.patch
+Patch182: open-iscsi-2.0.876-31-Fix-iscsiuio-segfault-when-shutting-down.patch
+Patch183: open-iscsi-2.0.876-54-iscsiuio-Add-inter-host-mutex-while-doing-xmit.patch
+Patch184: 0184-set-iscsid.safe_logout-to-Yes-by-default.patch
+
 # upstream removed internal open-isns, but not taking that here just yet
 # it requires repackaging isns-utils to provide a debug package
 Patch198: keep-open-isns.patch
@@ -274,6 +284,15 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Wed Aug 29 2018 Chris Leech <cleech@redhat.com> - 6.2.0.874-10
+- 1185734 set iscsid.safe_logout to Yes by default
+
+* Fri Jun 22 2018 Chris Leech <cleech@redhat.com> - 6.2.0.874-9
+- 1578984 update iscsiuio to v0.7.8.4
+
+* Fri Jun 22 2018 Chris Leech <cleech@redhat.com> - 6.2.0.874-8
+- 1278438 enable MaxOutstandingR2T negotiation during login
+
 * Thu Nov 30 2017 Chris Leech <cleech@redhat.com> - 6.2.0.874-7
 - 1328694 keep vlan settings in sync for ipv4/ipv6 iface records with be2iscsi
 
