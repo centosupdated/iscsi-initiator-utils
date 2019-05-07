@@ -1,0 +1,26 @@
+commit baa0cb45cfcf10a81283c191b0b236cd1a2f66ee
+Author: Lee Duncan <lduncan@suse.com>
+Date:   Fri Oct 12 09:57:20 2018 -0700
+
+    Restore space in node-mode level 0 output
+    
+    As part of the libopeniscsiusr update, the output
+    of "iscsiadm -m node" dropped a space that needs to
+    be between the portal and the target, for proper
+    parsing.
+    
+    Fixes: 87ea50a1c3a97
+
+diff --git a/usr/iscsiadm.c b/usr/iscsiadm.c
+index e3ba03c838f3..25c6cdc0ff12 100644
+--- a/usr/iscsiadm.c
++++ b/usr/iscsiadm.c
+@@ -683,7 +683,7 @@ static int login_portals(struct node_rec *pattern_rec)
+ 
+ static void print_node_flat(struct iscsi_node *node)
+ {
+-		printf("%s,%" PRIu16 "%s\n",
++		printf("%s,%" PRIu16 " %s\n",
+ 		       iscsi_node_portal_get(node),
+ 		       iscsi_node_tpgt_get(node),
+ 		       iscsi_node_target_name_get(node));
