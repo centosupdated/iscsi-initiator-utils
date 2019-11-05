@@ -1,32 +1,32 @@
-From ef17e73261b386a21e231aa702c65e58ee8f65cc Mon Sep 17 00:00:00 2001
+From e2973cb7d4bca9056702b698511c020c93438e2a Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Mon, 26 Jan 2015 12:57:11 -0800
-Subject: [PATCH 09/32] libiscsi
+Subject: [PATCH] libiscsi
 
 ---
  Makefile                                    |    2 +
- libiscsi/Makefile                           |   61 ++
- libiscsi/libiscsi.c                         |  617 +++++++++++
- libiscsi/libiscsi.doxy                      | 1473 +++++++++++++++++++++++++++
- libiscsi/libiscsi.h                         |  344 +++++++
+ libiscsi/Makefile                           |   65 +
+ libiscsi/libiscsi.c                         |  617 ++++++++
+ libiscsi/libiscsi.doxy                      | 1473 +++++++++++++++++++
+ libiscsi/libiscsi.h                         |  344 +++++
  libiscsi/no_date_footer.html                |    6 +
- libiscsi/pylibiscsi.c                       |  709 +++++++++++++
+ libiscsi/pylibiscsi.c                       |  709 +++++++++
  libiscsi/setup.py                           |    9 +
  libiscsi/tests/test_discovery_firmware.c    |   53 +
- libiscsi/tests/test_discovery_sendtargets.c |   60 ++
- libiscsi/tests/test_get_auth.c              |   70 ++
+ libiscsi/tests/test_discovery_sendtargets.c |   60 +
+ libiscsi/tests/test_get_auth.c              |   70 +
  libiscsi/tests/test_get_initiator_name.c    |   38 +
  libiscsi/tests/test_get_network_config.c    |   45 +
  libiscsi/tests/test_login.c                 |   52 +
  libiscsi/tests/test_logout.c                |   51 +
  libiscsi/tests/test_params.c                |  103 ++
- libiscsi/tests/test_set_auth.c              |   58 ++
+ libiscsi/tests/test_set_auth.c              |   58 +
  usr/Makefile                                |    2 +-
  usr/discovery.c                             |    5 +
  usr/idbm.c                                  |    6 +-
  usr/idbm.h                                  |    3 +
  usr/iscsi_ipc.h                             |    2 +
- 22 files changed, 3765 insertions(+), 4 deletions(-)
+ 22 files changed, 3769 insertions(+), 4 deletions(-)
  create mode 100644 libiscsi/Makefile
  create mode 100644 libiscsi/libiscsi.c
  create mode 100644 libiscsi/libiscsi.doxy
@@ -45,10 +45,10 @@ Subject: [PATCH 09/32] libiscsi
  create mode 100644 libiscsi/tests/test_set_auth.c
 
 diff --git a/Makefile b/Makefile
-index c533e9d0d016..80afe86d6558 100644
+index 9a33774..bef6f1f 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -52,6 +52,7 @@ user: iscsiuio/Makefile
+@@ -58,6 +58,7 @@ user: iscsiuio/Makefile
  	$(MAKE) -C usr
  	$(MAKE) -C utils
  	$(MAKE) -C iscsiuio
@@ -56,7 +56,7 @@ index c533e9d0d016..80afe86d6558 100644
  	@echo
  	@echo "Compilation complete                 Output file"
  	@echo "-----------------------------------  ----------------"
-@@ -72,6 +73,7 @@ iscsiuio/configure iscsiuio/Makefile.in: iscsiuio/configure.ac iscsiuio/Makefile
+@@ -78,6 +79,7 @@ iscsiuio/configure iscsiuio/Makefile.in: iscsiuio/configure.ac iscsiuio/Makefile
  force: ;
  
  clean:
@@ -66,7 +66,7 @@ index c533e9d0d016..80afe86d6558 100644
  	$(MAKE) -C utils clean
 diff --git a/libiscsi/Makefile b/libiscsi/Makefile
 new file mode 100644
-index 000000000000..317a7ec4db30
+index 0000000..53f9746
 --- /dev/null
 +++ b/libiscsi/Makefile
 @@ -0,0 +1,65 @@
@@ -137,7 +137,7 @@ index 000000000000..317a7ec4db30
 +-include .depend ../usr/.depend
 diff --git a/libiscsi/libiscsi.c b/libiscsi/libiscsi.c
 new file mode 100644
-index 000000000000..064e4b570d0b
+index 0000000..064e4b5
 --- /dev/null
 +++ b/libiscsi/libiscsi.c
 @@ -0,0 +1,617 @@
@@ -760,7 +760,7 @@ index 000000000000..064e4b570d0b
 +}
 diff --git a/libiscsi/libiscsi.doxy b/libiscsi/libiscsi.doxy
 new file mode 100644
-index 000000000000..7a5ff7f7cd5a
+index 0000000..7a5ff7f
 --- /dev/null
 +++ b/libiscsi/libiscsi.doxy
 @@ -0,0 +1,1473 @@
@@ -2239,7 +2239,7 @@ index 000000000000..7a5ff7f7cd5a
 +SEARCHENGINE           = NO
 diff --git a/libiscsi/libiscsi.h b/libiscsi/libiscsi.h
 new file mode 100644
-index 000000000000..756590e14d8b
+index 0000000..756590e
 --- /dev/null
 +++ b/libiscsi/libiscsi.h
 @@ -0,0 +1,344 @@
@@ -2589,7 +2589,7 @@ index 000000000000..756590e14d8b
 +#endif
 diff --git a/libiscsi/no_date_footer.html b/libiscsi/no_date_footer.html
 new file mode 100644
-index 000000000000..1e0c6c4ab49e
+index 0000000..1e0c6c4
 --- /dev/null
 +++ b/libiscsi/no_date_footer.html
 @@ -0,0 +1,6 @@
@@ -2601,7 +2601,7 @@ index 000000000000..1e0c6c4ab49e
 +</html>
 diff --git a/libiscsi/pylibiscsi.c b/libiscsi/pylibiscsi.c
 new file mode 100644
-index 000000000000..88008538f04f
+index 0000000..8800853
 --- /dev/null
 +++ b/libiscsi/pylibiscsi.c
 @@ -0,0 +1,709 @@
@@ -3316,7 +3316,7 @@ index 000000000000..88008538f04f
 +}
 diff --git a/libiscsi/setup.py b/libiscsi/setup.py
 new file mode 100644
-index 000000000000..caa4e66ca906
+index 0000000..caa4e66
 --- /dev/null
 +++ b/libiscsi/setup.py
 @@ -0,0 +1,9 @@
@@ -3331,7 +3331,7 @@ index 000000000000..caa4e66ca906
 +       description = 'libiscsi python bindings', ext_modules = [module1])
 diff --git a/libiscsi/tests/test_discovery_firmware.c b/libiscsi/tests/test_discovery_firmware.c
 new file mode 100644
-index 000000000000..76e852a37019
+index 0000000..76e852a
 --- /dev/null
 +++ b/libiscsi/tests/test_discovery_firmware.c
 @@ -0,0 +1,53 @@
@@ -3390,7 +3390,7 @@ index 000000000000..76e852a37019
 +}
 diff --git a/libiscsi/tests/test_discovery_sendtargets.c b/libiscsi/tests/test_discovery_sendtargets.c
 new file mode 100644
-index 000000000000..1a3c12ef684b
+index 0000000..1a3c12e
 --- /dev/null
 +++ b/libiscsi/tests/test_discovery_sendtargets.c
 @@ -0,0 +1,60 @@
@@ -3456,7 +3456,7 @@ index 000000000000..1a3c12ef684b
 +}
 diff --git a/libiscsi/tests/test_get_auth.c b/libiscsi/tests/test_get_auth.c
 new file mode 100644
-index 000000000000..5e234dadd0de
+index 0000000..5e234da
 --- /dev/null
 +++ b/libiscsi/tests/test_get_auth.c
 @@ -0,0 +1,70 @@
@@ -3532,7 +3532,7 @@ index 000000000000..5e234dadd0de
 +}
 diff --git a/libiscsi/tests/test_get_initiator_name.c b/libiscsi/tests/test_get_initiator_name.c
 new file mode 100644
-index 000000000000..997c053e5bf6
+index 0000000..997c053
 --- /dev/null
 +++ b/libiscsi/tests/test_get_initiator_name.c
 @@ -0,0 +1,38 @@
@@ -3576,7 +3576,7 @@ index 000000000000..997c053e5bf6
 +}
 diff --git a/libiscsi/tests/test_get_network_config.c b/libiscsi/tests/test_get_network_config.c
 new file mode 100644
-index 000000000000..2dedd6102858
+index 0000000..2dedd61
 --- /dev/null
 +++ b/libiscsi/tests/test_get_network_config.c
 @@ -0,0 +1,45 @@
@@ -3627,7 +3627,7 @@ index 000000000000..2dedd6102858
 +}
 diff --git a/libiscsi/tests/test_login.c b/libiscsi/tests/test_login.c
 new file mode 100644
-index 000000000000..3eb70d63e111
+index 0000000..3eb70d6
 --- /dev/null
 +++ b/libiscsi/tests/test_login.c
 @@ -0,0 +1,52 @@
@@ -3685,7 +3685,7 @@ index 000000000000..3eb70d63e111
 +}
 diff --git a/libiscsi/tests/test_logout.c b/libiscsi/tests/test_logout.c
 new file mode 100644
-index 000000000000..b734dca58773
+index 0000000..b734dca
 --- /dev/null
 +++ b/libiscsi/tests/test_logout.c
 @@ -0,0 +1,51 @@
@@ -3742,7 +3742,7 @@ index 000000000000..b734dca58773
 +}
 diff --git a/libiscsi/tests/test_params.c b/libiscsi/tests/test_params.c
 new file mode 100644
-index 000000000000..d3223be1e894
+index 0000000..d3223be
 --- /dev/null
 +++ b/libiscsi/tests/test_params.c
 @@ -0,0 +1,103 @@
@@ -3851,7 +3851,7 @@ index 000000000000..d3223be1e894
 +}
 diff --git a/libiscsi/tests/test_set_auth.c b/libiscsi/tests/test_set_auth.c
 new file mode 100644
-index 000000000000..a21f88806ab9
+index 0000000..a21f888
 --- /dev/null
 +++ b/libiscsi/tests/test_set_auth.c
 @@ -0,0 +1,58 @@
@@ -3914,20 +3914,20 @@ index 000000000000..a21f88806ab9
 +	return rc;
 +}
 diff --git a/usr/Makefile b/usr/Makefile
-index f9445adabbb0..8751d0d05468 100644
+index 0203127..e4752e6 100644
 --- a/usr/Makefile
 +++ b/usr/Makefile
-@@ -35,7 +35,7 @@ endif
+@@ -37,7 +37,7 @@ PKG_CONFIG = /usr/bin/pkg-config
  CFLAGS ?= -O2 -g
  WARNFLAGS ?= -Wall -Wstrict-prototypes
  CFLAGS += $(WARNFLAGS) -I../include -I. -D_GNU_SOURCE \
 -	  -I$(TOPDIR)/libopeniscsiusr
 +	  -I$(TOPDIR)/libopeniscsiusr -DISNS_ENABLE
+ CFLAGS += $(shell $(PKG_CONFIG) --cflags libkmod)
  ISCSI_LIB = -L$(TOPDIR)/libopeniscsiusr -lopeniscsiusr
- PROGRAMS = iscsid iscsiadm iscsistart
- 
+ LDFLAGS += $(shell $(PKG_CONFIG) --libs libkmod)
 diff --git a/usr/discovery.c b/usr/discovery.c
-index 8001af6fe452..02b77f02b644 100644
+index 199c160..d17a250 100644
 --- a/usr/discovery.c
 +++ b/usr/discovery.c
 @@ -36,6 +36,7 @@
@@ -3968,10 +3968,10 @@ index 8001af6fe452..02b77f02b644 100644
  int discovery_fw(void *data, struct iface_rec *iface,
  		 struct list_head *rec_list)
 diff --git a/usr/idbm.c b/usr/idbm.c
-index ec33ce905dc1..6b651765f19e 100644
+index 8b96146..19f7e84 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -1709,9 +1709,9 @@ int idbm_print_all_discovery(int info_level)
+@@ -1712,9 +1712,9 @@ int idbm_print_all_discovery(int info_level)
   * fn should return -1 if it skipped the rec, an ISCSI_ERR error code if
   * the operation failed or 0 if fn was run successfully.
   */
@@ -3985,7 +3985,7 @@ index ec33ce905dc1..6b651765f19e 100644
  	DIR *iface_dirfd;
  	struct dirent *iface_dent;
 diff --git a/usr/idbm.h b/usr/idbm.h
-index 2b05d7871be9..b9b1810f78f2 100644
+index 2b05d78..b9b1810 100644
 --- a/usr/idbm.h
 +++ b/usr/idbm.h
 @@ -102,6 +102,9 @@ struct rec_op_data {
@@ -3999,7 +3999,7 @@ index 2b05d7871be9..b9b1810f78f2 100644
  				idbm_portal_op_fn *fn, char *targetname);
  extern int idbm_for_each_node(int *found, void *data,
 diff --git a/usr/iscsi_ipc.h b/usr/iscsi_ipc.h
-index 47857dd9b0ca..fb8e96552551 100644
+index 47857dd..fb8e965 100644
 --- a/usr/iscsi_ipc.h
 +++ b/usr/iscsi_ipc.h
 @@ -162,4 +162,6 @@ struct iscsi_ipc {
@@ -4010,5 +4010,5 @@ index 47857dd9b0ca..fb8e96552551 100644
 +
  #endif /* ISCSI_IPC_H */
 -- 
-2.14.4
+2.21.0
 

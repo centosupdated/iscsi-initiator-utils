@@ -1,6 +1,6 @@
 %global open_iscsi_version	2.0
-%global open_iscsi_build	876
-%global commit0			f3c8e90fc0894c088950a15ee6618b427f9e2457
+%global open_iscsi_build	877
+%global commit0			f71581bd641dc26d330cb8b97e5ec272dd08f811
 %global shortcommit0		%(c=%{commit0}; echo ${c:0:7})
 
 %if 0%{?rhel} > 7
@@ -13,7 +13,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 7.git%{shortcommit0}%{?dist}
+Release: 1.git%{shortcommit0}%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -21,42 +21,31 @@ Source0: https://github.com/open-iscsi/open-iscsi/archive/%{commit0}.tar.gz#/ope
 Source4: 04-iscsi
 Source5: iscsi-tmpfiles.conf
 
-Patch0001: 0001-idmb_rec_write-check-for-tpgt-first.patch
-Patch0002: 0002-idbm_rec_write-seperate-old-and-new-style-writes.patch
-Patch0003: 0003-idbw_rec_write-pick-tpgt-from-existing-record.patch
-Patch0004: 0004-update-systemd-service-files-add-iscsi.service-for-s.patch
-Patch0005: 0005-iscsi-boot-related-service-file-updates.patch
+Patch0001: 0001-service-file-tweaks.patch
+Patch0002: 0001-fix-iscsiuio-build-with-libsystemd.patch
+Patch0003: 0001-idmb_rec_write-check-for-tpgt-first.patch
+Patch0004: 0002-idbm_rec_write-seperate-old-and-new-style-writes.patch
+Patch0005: 0003-idbw_rec_write-pick-tpgt-from-existing-record.patch
 Patch0006: 0006-update-initscripts-and-docs.patch
 Patch0007: 0007-use-var-for-config.patch
 Patch0008: 0008-use-red-hat-for-name.patch
 Patch0009: 0009-libiscsi.patch
 Patch0010: 0010-remove-the-offload-boot-supported-ifdef.patch
-Patch0011: 0011-iscsiuio-systemd-unit-files.patch
-Patch0012: 0012-Don-t-check-for-autostart-sessions-if-iscsi-is-not-u.patch
-Patch0013: 0013-Revert-iscsiadm-return-error-when-login-fails.patch
-Patch0014: 0014-update-handling-of-boot-sessions.patch
-Patch0015: 0015-update-iscsi.service-for-boot-session-recovery.patch
-Patch0016: 0016-updates-to-iscsi.service.patch
-Patch0017: 0017-make-session-shutdown-a-seperate-service.patch.patch
-Patch0018: 0018-Add-macros-to-release-GIL-lock.patch
-Patch0019: 0019-libiscsi-introduce-sessions-API.patch
-Patch0020: 0020-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
-Patch0021: 0021-libiscsi-fix-discovery-request-timeout-regression.patch
-Patch0022: 0022-libiscsi-format-security-build-errors.patch
-Patch0023: 0023-libiscsi-fix-build-to-use-libopeniscsiusr.patch
-Patch0024: 0024-dont-install-scripts.patch
-Patch0028: 0028-use-var-lib-iscsi-in-libopeniscsiusr.patch
-Patch0029: open-iscsi-2.0.876-66-Allow-reading-sysfs-port-to-fail-gracefully.patch
-Patch0030: open-iscsi-2.0.876-67-Fix-incorrect-sysfs-logic-for-port-and-ip-address.patch
-Patch0031: open-iscsi-2.0.876-68-Fix-reading-of-sysfs-signed-integers-when-negative.patch
-Patch0032: open-iscsi-2.0.876-69-Create-a-new-error-for-target-not-connected.patch
-Patch0033: open-iscsi-2.0.876-70-Fix-bug-in-error-message-when-reading-sysfs-numbers.patch
-Patch0034: open-iscsi-2.0.876-71-Handle-ENOTCONN-error-separately-when-reading-sysfs-values.patch
-Patch0035: open-iscsi-2.0.876-93-Restore-space-in-node-mode-level-0-output.patch
+Patch0011: 0013-Revert-iscsiadm-return-error-when-login-fails.patch
+Patch0012: 0018-Add-macros-to-release-GIL-lock.patch
+Patch0013: 0019-libiscsi-introduce-sessions-API.patch
+Patch0014: 0020-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
+Patch0015: 0021-libiscsi-fix-discovery-request-timeout-regression.patch
+Patch0016: 0022-libiscsi-format-security-build-errors.patch
+Patch0017: 0023-libiscsi-fix-build-to-use-libopeniscsiusr.patch
+Patch0018: 0024-dont-install-scripts.patch
+Patch0019: 0028-use-var-lib-iscsi-in-libopeniscsiusr.patch
+Patch0099: 0001-Coverity-scan-fixes.patch
 
 BuildRequires: flex bison doxygen kmod-devel systemd-units
 BuildRequires: autoconf automake libtool libmount-devel openssl-devel
 BuildRequires: isns-utils-devel
+BuildRequires: systemd-devel
 # For dir ownership
 Requires: %{name}-iscsiuio >= %{version}-%{release}
 Requires(post): systemd
@@ -353,6 +342,12 @@ fi
 %{python3_sitearch}/*
 
 %changelog
+* Wed Jun 05 2019 Chris Leech <cleech@redhat.com> - 6.2.0.877-1.gitf71581b
+- fix Covscan reported issues from upstream patches
+
+* Tue Jun 04 2019 Chris Leech <cleech@redhat.com> - 6.2.0.877-0.gitf71581b
+- 1665317 update to latest upstream for iscsiuio enhancements
+
 * Thu Feb 21 2019 Chris Leech <cleech@redhat.com> - 6.2.0.876-7.gitf3c8e90
 - 1647826: fix sysfs and output format regressions in libopeniscsi code
 

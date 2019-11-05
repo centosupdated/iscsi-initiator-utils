@@ -1,18 +1,19 @@
-From 478527833bdb8ebc9f4523c54e544b244bfe76f1 Mon Sep 17 00:00:00 2001
+From 29769497994066772429d57937dc3a8c0f515304 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:38:45 -0800
-Subject: [PATCH 07/32] use var for config
+Subject: [PATCH] use var for config
 
 ---
  README         | 33 ++++++++++++++++-----------------
  doc/iscsiadm.8 |  8 ++++----
+ doc/iscsid.8   |  2 +-
  usr/idbm.c     |  6 +++---
  usr/idbm.h     | 13 +++++++------
  usr/iface.h    |  3 ++-
- 5 files changed, 32 insertions(+), 31 deletions(-)
+ 6 files changed, 33 insertions(+), 32 deletions(-)
 
 diff --git a/README b/README
-index c05814a2593b..326c3b01e608 100644
+index c05814a..326c3b0 100644
 --- a/README
 +++ b/README
 @@ -172,8 +172,7 @@ Usage: iscsid [OPTION]
@@ -146,10 +147,10 @@ index c05814a2593b..326c3b01e608 100644
  Note that for iSNS the poll_interval does not have to be set. If not set,
  iscsid will only perform rediscovery when it gets a SCN from the server.
 diff --git a/doc/iscsiadm.8 b/doc/iscsiadm.8
-index a82805e28fb9..758a47c2d1fe 100644
+index bf23dd2..9cfce16 100644
 --- a/doc/iscsiadm.8
 +++ b/doc/iscsiadm.8
-@@ -241,7 +241,7 @@ This option is only valid for ping submode.
+@@ -228,7 +228,7 @@ This option is only valid for ping submode.
  .TP
  \fB\-I\fR, \fB\-\-interface=\fI[iface]\fR
  The interface argument specifies the iSCSI interface to use for the operation.
@@ -158,16 +159,16 @@ index a82805e28fb9..758a47c2d1fe 100644
  iSCSI (qla4xxx) the iface config must have the hardware address
  (iface.hwaddress = port's MAC address)
  and the driver/transport_name (iface.transport_name). The iface's name is
-@@ -318,7 +318,7 @@ If no other options are specified: for \fIdiscovery\fR, \fIdiscoverydb\fR and
+@@ -301,7 +301,7 @@ If no other options are specified: for \fIdiscovery\fR, \fIdiscoverydb\fR and
  \fInode\fR, all of their respective records are displayed; for \fIsession\fR,
  all active sessions and connections are displayed; for \fIfw\fR, all boot
  firmware values are displayed; for \fIhost\fR, all iSCSI hosts are displayed;
 -and for \fIiface\fR, all ifaces setup in /etc/iscsi/ifaces are displayed.
 +and for \fIiface\fR, all ifaces setup in /var/lib/iscsi/ifaces are displayed.
- 
  .TP
  \fB\-n\fR, \fB\-\-name=\fIname\fR
-@@ -703,10 +703,10 @@ The configuration file read by \fBiscsid\fR and \fBiscsiadm\fR on startup.
+ In node mode, specify a field \fIname\fR in a record. In flashnode submode
+@@ -640,10 +640,10 @@ The configuration file read by \fBiscsid\fR and \fBiscsiadm\fR on startup.
  The file containing the iSCSI InitiatorName and InitiatorAlias read by
  \fBiscsid\fR and \fBiscsiadm\fR on startup.
  .TP
@@ -178,13 +179,26 @@ index a82805e28fb9..758a47c2d1fe 100644
 -/etc/iscsi/send_targets
 +/var/lib/iscsi/send_targets
  This directory contains the portals.
+ .SH "SEE ALSO"
+ .BR iscsid (8)
+diff --git a/doc/iscsid.8 b/doc/iscsid.8
+index 6f9218f..0da0551 100644
+--- a/doc/iscsid.8
++++ b/doc/iscsid.8
+@@ -65,7 +65,7 @@ and
+ .B iscsiadm
+ on startup.
+ .TP
+-/etc/iscsi/nodes
++/var/lib/iscsi/nodes
+ Open-iSCSI persistent configuration database
  
  .SH "SEE ALSO"
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 0aa3870a76fd..ec33ce905dc1 100644
+index f3c812e..8b96146 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -2926,9 +2926,9 @@ free_info:
+@@ -2929,9 +2929,9 @@ free_info:
  int idbm_init(idbm_get_config_file_fn *fn)
  {
  	/* make sure root db dir is there */
@@ -198,7 +212,7 @@ index 0aa3870a76fd..ec33ce905dc1 100644
  			return errno;
  		}
 diff --git a/usr/idbm.h b/usr/idbm.h
-index b83c0bb1cca8..2b05d7871be9 100644
+index b83c0bb..2b05d78 100644
 --- a/usr/idbm.h
 +++ b/usr/idbm.h
 @@ -29,12 +29,13 @@
@@ -222,7 +236,7 @@ index b83c0bb1cca8..2b05d7871be9 100644
  #define ISNS_CONFIG_NAME	"isns_config"
  
 diff --git a/usr/iface.h b/usr/iface.h
-index 6c06f7f7d450..c8b9de9a7c3a 100644
+index 6c06f7f..c8b9de9 100644
 --- a/usr/iface.h
 +++ b/usr/iface.h
 @@ -21,8 +21,9 @@
@@ -237,5 +251,5 @@ index 6c06f7f7d450..c8b9de9a7c3a 100644
  struct iface_rec;
  struct list_head;
 -- 
-2.14.4
+2.21.0
 
