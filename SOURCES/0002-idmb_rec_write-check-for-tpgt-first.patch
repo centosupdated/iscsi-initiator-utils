@@ -1,7 +1,7 @@
-From dbec0a5b7737142f8a1462cdf826c35a78e899b2 Mon Sep 17 00:00:00 2001
+From 97071360caa6868c21a161047ed471790c405efb Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Tue, 13 Aug 2013 10:59:44 -0700
-Subject: [PATCH 01/32] idmb_rec_write, check for tpgt first
+Subject: [PATCH] idmb_rec_write, check for tpgt first
 
 Factor out the check for a tpgt to a single place, before going crazy on
 the rec files.  Makes flow of this function easier to follow, and preps
@@ -11,12 +11,12 @@ for splitting it up.
  1 file changed, 5 insertions(+), 13 deletions(-)
 
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 830189f571ea..ab3577878e86 100644
+index be4d4e3..a7da540 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -2042,6 +2042,10 @@ static int idbm_rec_write(node_rec_t *rec)
- 	if (rc)
- 		goto free_portal;
+@@ -2078,6 +2078,10 @@ static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
+ 			goto free_portal;
+ 	}
  
 +	if (rec->tpgt == PORTAL_GROUP_TAG_UNKNOWN)
 +		/* drop down to old style portal as config */
@@ -25,7 +25,7 @@ index 830189f571ea..ab3577878e86 100644
  	rc = stat(portal, &statb);
  	if (rc) {
  		rc = 0;
-@@ -2050,22 +2054,10 @@ static int idbm_rec_write(node_rec_t *rec)
+@@ -2086,22 +2090,10 @@ static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
  		 * set the tgpt. In new versions you must pass all the info in
  		 * from the start
  		 */
@@ -50,5 +50,5 @@ index 830189f571ea..ab3577878e86 100644
  		 * Old style portal as a file, but with tpgt. Let's update it.
  		 */
 -- 
-2.14.4
+2.21.0
 

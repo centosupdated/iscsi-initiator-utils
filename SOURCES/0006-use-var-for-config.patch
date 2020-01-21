@@ -1,4 +1,4 @@
-From 29769497994066772429d57937dc3a8c0f515304 Mon Sep 17 00:00:00 2001
+From 9cae86dd15bf78ee9d221f722f723062eb6ad3d8 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:38:45 -0800
 Subject: [PATCH] use var for config
@@ -195,10 +195,10 @@ index 6f9218f..0da0551 100644
  
  .SH "SEE ALSO"
 diff --git a/usr/idbm.c b/usr/idbm.c
-index f3c812e..8b96146 100644
+index aed08f2..15802c3 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -2929,9 +2929,9 @@ free_info:
+@@ -2968,9 +2968,9 @@ free_info:
  int idbm_init(idbm_get_config_file_fn *fn)
  {
  	/* make sure root db dir is there */
@@ -212,10 +212,10 @@ index f3c812e..8b96146 100644
  			return errno;
  		}
 diff --git a/usr/idbm.h b/usr/idbm.h
-index b83c0bb..2b05d78 100644
+index 18c5025..6bdfd60 100644
 --- a/usr/idbm.h
 +++ b/usr/idbm.h
-@@ -29,12 +29,13 @@
+@@ -30,12 +30,13 @@
  #include "list.h"
  #include "flashnode.h"
  

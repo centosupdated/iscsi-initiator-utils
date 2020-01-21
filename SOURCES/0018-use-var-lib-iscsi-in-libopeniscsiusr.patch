@@ -1,7 +1,7 @@
-From 089cd6910d9f0d1e459e1d8d00b754843437526d Mon Sep 17 00:00:00 2001
+From e2b8215b80cc037ecbcb9eef50e432c31d5e56eb Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Wed, 30 May 2018 16:08:30 -0700
-Subject: [PATCH 28/28] use /var/lib/iscsi in libopeniscsiusr
+Subject: [PATCH] use /var/lib/iscsi in libopeniscsiusr
 
 ---
  libopeniscsiusr/idbm.h                                  | 3 ++-
@@ -12,7 +12,7 @@ Subject: [PATCH 28/28] use /var/lib/iscsi in libopeniscsiusr
  5 files changed, 9 insertions(+), 8 deletions(-)
 
 diff --git a/libopeniscsiusr/idbm.h b/libopeniscsiusr/idbm.h
-index 3fd0864a797d..c84d332ff949 100644
+index 3fd0864..c84d332 100644
 --- a/libopeniscsiusr/idbm.h
 +++ b/libopeniscsiusr/idbm.h
 @@ -31,7 +31,8 @@
@@ -26,10 +26,10 @@ index 3fd0864a797d..c84d332ff949 100644
  #define BOOT_NAME_MAXLEN	256
  #define IDBM_DUMP_SIZE		8192
 diff --git a/libopeniscsiusr/iface.c b/libopeniscsiusr/iface.c
-index e2355bc0fff0..cd9dd7326ae6 100644
+index e7938a5..99ab7b5 100644
 --- a/libopeniscsiusr/iface.c
 +++ b/libopeniscsiusr/iface.c
-@@ -383,7 +383,7 @@ int iscsi_default_iface_setup(struct iscsi_context *ctx)
+@@ -381,7 +381,7 @@ int iscsi_default_iface_setup(struct iscsi_context *ctx)
  
  	_good(_iscsi_hids_get(ctx, &hids, &hid_count), rc, out);
  	for (i = 0; i < hid_count; ++i) {
@@ -39,7 +39,7 @@ index e2355bc0fff0..cd9dd7326ae6 100644
  		_good(_iscsi_ifaces_get_from_sysfs(ctx, hids[i], &ifaces, &iface_count),
  			rc, out);
 diff --git a/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr.h b/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr.h
-index 439590249212..81582da9e1e6 100644
+index 4395902..81582da 100644
 --- a/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr.h
 +++ b/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr.h
 @@ -339,7 +339,7 @@ __DLL_EXPORT void iscsi_session_free(struct iscsi_session *se);
@@ -79,7 +79,7 @@ index 439590249212..81582da9e1e6 100644
   *	by assert.
   * @iface:
 diff --git a/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr_iface.h b/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr_iface.h
-index a1a255246d20..95b01602fb37 100644
+index a1a2552..95b0160 100644
 --- a/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr_iface.h
 +++ b/libopeniscsiusr/libopeniscsiusr/libopeniscsiusr_iface.h
 @@ -182,7 +182,7 @@ __DLL_EXPORT const char *iscsi_iface_name_get(struct iscsi_iface *iface);
@@ -92,7 +92,7 @@ index a1a255246d20..95b01602fb37 100644
   * @iface:
   *	Pointer of 'struct iscsi_iface'.
 diff --git a/libopeniscsiusr/node.h b/libopeniscsiusr/node.h
-index 39e07b3befae..9eba7fa6077c 100644
+index 39e07b3..9eba7fa 100644
 --- a/libopeniscsiusr/node.h
 +++ b/libopeniscsiusr/node.h
 @@ -44,7 +44,7 @@ struct iscsi_node {
@@ -105,5 +105,5 @@ index 39e07b3befae..9eba7fa6077c 100644
  /* Might be public in the future */
  __DLL_LOCAL void iscsi_node_free(struct iscsi_node *node);
 -- 
-2.14.4
+2.21.0
 

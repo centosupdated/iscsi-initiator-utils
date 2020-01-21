@@ -1,14 +1,14 @@
-From 71b576b10a03651f67173d19883a929e91a3423a Mon Sep 17 00:00:00 2001
+From d0689253c9e2eb78fc5296adb109aba4d35a13fd Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 17:09:24 -0800
-Subject: [PATCH 10/32] remove the offload boot supported ifdef
+Subject: [PATCH] remove the offload boot supported ifdef
 
 ---
  usr/iface.c | 7 +------
  1 file changed, 1 insertion(+), 6 deletions(-)
 
 diff --git a/usr/iface.c b/usr/iface.c
-index 137138f5af67..889fe8cd8202 100644
+index 645b0b8..9cd07fd 100644
 --- a/usr/iface.c
 +++ b/usr/iface.c
 @@ -993,6 +993,7 @@ int iface_setup_from_boot_context(struct iface_rec *iface,
@@ -41,5 +41,5 @@ index 137138f5af67..889fe8cd8202 100644
  		return 0;
  
 -- 
-2.14.4
+2.21.0
 

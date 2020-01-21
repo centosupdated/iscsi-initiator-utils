@@ -1,17 +1,17 @@
-From 7671cd56d36a76e954318cbdce3f08fc40aa3fe4 Mon Sep 17 00:00:00 2001
+From bca0b3a085b7a169aa40d81ed7997c73fde8b4d3 Mon Sep 17 00:00:00 2001
 From: Peter Hatina <phatina@redhat.com>
 Date: Mon, 5 Oct 2015 16:50:36 -0700
-Subject: [PATCH 19/32] libiscsi introduce sessions API
+Subject: [PATCH] libiscsi introduce sessions API
 
 ---
- libiscsi/libiscsi.c | 125 ++++++++++++++++++++++++++++++++++++++++++++++++++++
- libiscsi/libiscsi.h |  56 +++++++++++++++++++++++
+ libiscsi/libiscsi.c | 125 ++++++++++++++++++++++++++++++++++++++++++++
+ libiscsi/libiscsi.h |  56 ++++++++++++++++++++
  usr/iscsi_sysfs.c   |   6 +++
  usr/iscsi_sysfs.h   |   2 +
  4 files changed, 189 insertions(+)
 
 diff --git a/libiscsi/libiscsi.c b/libiscsi/libiscsi.c
-index 064e4b570d0b..755c18ca8e3b 100644
+index 064e4b5..755c18c 100644
 --- a/libiscsi/libiscsi.c
 +++ b/libiscsi/libiscsi.c
 @@ -3,6 +3,7 @@
@@ -154,7 +154,7 @@ index 064e4b570d0b..755c18ca8e3b 100644
  	const struct libiscsi_node *node,
  	const char *parameter, const char *value)
 diff --git a/libiscsi/libiscsi.h b/libiscsi/libiscsi.h
-index 756590e14d8b..a9891f48b7d6 100644
+index 756590e..a9891f4 100644
 --- a/libiscsi/libiscsi.h
 +++ b/libiscsi/libiscsi.h
 @@ -3,6 +3,7 @@
@@ -242,7 +242,7 @@ index 756590e14d8b..a9891f48b7d6 100644
   *
   * Set the given nodes iSCSI parameter named by \e parameter to value \e value.
 diff --git a/usr/iscsi_sysfs.c b/usr/iscsi_sysfs.c
-index fdc26c7bd9ba..80b7b0210fd1 100644
+index 418f51b..6febba2 100644
 --- a/usr/iscsi_sysfs.c
 +++ b/usr/iscsi_sysfs.c
 @@ -3,6 +3,7 @@
@@ -253,7 +253,7 @@ index fdc26c7bd9ba..80b7b0210fd1 100644
   *
   * This program is free software; you can redistribute it and/or modify
   * it under the terms of the GNU General Public License as published
-@@ -1146,6 +1147,11 @@ free_info:
+@@ -1151,6 +1152,11 @@ free_info:
  	return rc;
  }
  
@@ -266,7 +266,7 @@ index fdc26c7bd9ba..80b7b0210fd1 100644
  				       int *nr_found,
  				       iscsi_sysfs_iface_op_fn *fn)
 diff --git a/usr/iscsi_sysfs.h b/usr/iscsi_sysfs.h
-index cdcefa65f683..12ad87f96c8c 100644
+index 1d0377f..909db34 100644
 --- a/usr/iscsi_sysfs.h
 +++ b/usr/iscsi_sysfs.h
 @@ -3,6 +3,7 @@
@@ -286,5 +286,5 @@ index cdcefa65f683..12ad87f96c8c 100644
  					      int *nr_found,
  					      iscsi_sysfs_iface_op_fn *fn);
 -- 
-2.14.4
+2.21.0
 

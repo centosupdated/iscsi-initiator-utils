@@ -1,7 +1,7 @@
-From 6629618e3581cbe632b7408a49437270bc04a8d4 Mon Sep 17 00:00:00 2001
+From ccb9d70a0dad7c42f926f1680ae708a5ae3d3696 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 24 Feb 2014 09:33:33 -0800
-Subject: [PATCH 13/32] Revert "iscsiadm: return error when login fails"
+Subject: [PATCH] Revert "iscsiadm: return error when login fails"
 
 This reverts commit fc2a8e9a2911bc76f961fe3e4a159fab9b8b9691.
 
@@ -11,7 +11,7 @@ Done to address RHBZ #1015563
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/usr/session_mgmt.c b/usr/session_mgmt.c
-index 596085b1f640..07f587d2bafb 100644
+index 0500f15..1e1f2bc 100644
 --- a/usr/session_mgmt.c
 +++ b/usr/session_mgmt.c
 @@ -178,12 +178,12 @@ int iscsi_login_portal(void *data, struct list_head *list, struct node_rec *rec)
@@ -30,5 +30,5 @@ index 596085b1f640..07f587d2bafb 100644
  	}
  
 -- 
-2.14.4
+2.21.0
 

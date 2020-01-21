@@ -1,6 +1,6 @@
 %global open_iscsi_version	2.0
-%global open_iscsi_build	877
-%global commit0			f71581bd641dc26d330cb8b97e5ec272dd08f811
+%global open_iscsi_build	878
+%global commit0			d791ce020673381cf3b559866d1f61e0411126a6
 %global shortcommit0		%(c=%{commit0}; echo ${c:0:7})
 
 %if 0%{?rhel} > 7
@@ -13,7 +13,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 1.git%{shortcommit0}%{?dist}
+Release: 0.git%{shortcommit0}%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -22,25 +22,27 @@ Source4: 04-iscsi
 Source5: iscsi-tmpfiles.conf
 
 Patch0001: 0001-service-file-tweaks.patch
-Patch0002: 0001-fix-iscsiuio-build-with-libsystemd.patch
-Patch0003: 0001-idmb_rec_write-check-for-tpgt-first.patch
-Patch0004: 0002-idbm_rec_write-seperate-old-and-new-style-writes.patch
-Patch0005: 0003-idbw_rec_write-pick-tpgt-from-existing-record.patch
-Patch0006: 0006-update-initscripts-and-docs.patch
-Patch0007: 0007-use-var-for-config.patch
-Patch0008: 0008-use-red-hat-for-name.patch
-Patch0009: 0009-libiscsi.patch
-Patch0010: 0010-remove-the-offload-boot-supported-ifdef.patch
-Patch0011: 0013-Revert-iscsiadm-return-error-when-login-fails.patch
-Patch0012: 0018-Add-macros-to-release-GIL-lock.patch
-Patch0013: 0019-libiscsi-introduce-sessions-API.patch
-Patch0014: 0020-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
-Patch0015: 0021-libiscsi-fix-discovery-request-timeout-regression.patch
-Patch0016: 0022-libiscsi-format-security-build-errors.patch
-Patch0017: 0023-libiscsi-fix-build-to-use-libopeniscsiusr.patch
-Patch0018: 0024-dont-install-scripts.patch
-Patch0019: 0028-use-var-lib-iscsi-in-libopeniscsiusr.patch
-Patch0099: 0001-Coverity-scan-fixes.patch
+Patch0002: 0002-idmb_rec_write-check-for-tpgt-first.patch
+Patch0003: 0003-idbm_rec_write-seperate-old-and-new-style-writes.patch
+Patch0004: 0004-idbw_rec_write-pick-tpgt-from-existing-record.patch
+Patch0005: 0005-update-initscripts-and-docs.patch
+Patch0006: 0006-use-var-for-config.patch
+Patch0007: 0007-use-red-hat-for-name.patch
+Patch0008: 0008-libiscsi.patch
+Patch0009: 0009-Add-macros-to-release-GIL-lock.patch
+Patch0010: 0010-libiscsi-introduce-sessions-API.patch
+Patch0011: 0011-libiscsi-fix-discovery-request-timeout-regression.patch
+Patch0012: 0012-libiscsi-format-security-build-errors.patch
+Patch0013: 0013-libiscsi-fix-build-to-use-libopeniscsiusr.patch
+Patch0014: 0014-libiscsi-fix-build-against-latest-upstream-again.patch
+Patch0015: 0015-remove-the-offload-boot-supported-ifdef.patch
+Patch0016: 0016-Revert-iscsiadm-return-error-when-login-fails.patch
+Patch0017: 0017-dont-install-scripts.patch
+Patch0018: 0018-use-var-lib-iscsi-in-libopeniscsiusr.patch
+Patch0019: 0019-Coverity-scan-fixes.patch
+Patch0020: 0020-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
+Patch0021: 0021-improve-systemd-service-files-for-boot-session-handl.patch
+Patch0022: 0022-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 
 BuildRequires: flex bison doxygen kmod-devel systemd-units
 BuildRequires: autoconf automake libtool libmount-devel openssl-devel
@@ -142,7 +144,7 @@ autoreconf --install
 %{configure}
 cd ..
 
-%{__make} OPTFLAGS="%{optflags} %{?__global_ldflags} -DUSE_KMOD -lkmod"
+%{__make} OPTFLAGS="%{optflags} %{?__global_ldflags}"
 pushd libiscsi
 %if %{with python2}
 %py2_build
@@ -241,10 +243,10 @@ fi
 
 %postun
 /sbin/ldconfig
-%systemd_postun
+%systemd_postun iscsi.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
 
 %postun iscsiuio
-%systemd_postun
+%systemd_postun iscsiuio.service iscsiuio.socket
 
 %triggerun -- iscsi-initiator-utils < 6.2.0.873-25
 # prior to 6.2.0.873-24 iscsi.service was missing a Wants=remote-fs-pre.target
@@ -342,6 +344,11 @@ fi
 %{python3_sitearch}/*
 
 %changelog
+* Thu Nov 07 2019 Chris Leech <cleech@redhat.com> - 6.2.0.878-0.gitd791ce0
+- 1761940 iSCSI CHAP authentication not function with FIPS enabled
+- Service file improvements forward ported from RHEL 7.8
+- various static analysis fixes from upstream
+
 * Wed Jun 05 2019 Chris Leech <cleech@redhat.com> - 6.2.0.877-1.gitf71581b
 - fix Covscan reported issues from upstream patches
 

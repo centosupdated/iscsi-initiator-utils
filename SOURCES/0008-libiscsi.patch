@@ -1,4 +1,4 @@
-From e2973cb7d4bca9056702b698511c020c93438e2a Mon Sep 17 00:00:00 2001
+From af721a438031fa9f79db5de3b018c4b532ac2e0c Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Mon, 26 Jan 2015 12:57:11 -0800
 Subject: [PATCH] libiscsi
@@ -45,10 +45,10 @@ Subject: [PATCH] libiscsi
  create mode 100644 libiscsi/tests/test_set_auth.c
 
 diff --git a/Makefile b/Makefile
-index 9a33774..bef6f1f 100644
+index 7b445a5..4ab091f 100644
 --- a/Makefile
 +++ b/Makefile
-@@ -58,6 +58,7 @@ user: iscsiuio/Makefile
+@@ -65,6 +65,7 @@ user: iscsiuio/Makefile
  	$(MAKE) -C usr
  	$(MAKE) -C utils
  	$(MAKE) -C iscsiuio
@@ -56,7 +56,7 @@ index 9a33774..bef6f1f 100644
  	@echo
  	@echo "Compilation complete                 Output file"
  	@echo "-----------------------------------  ----------------"
-@@ -78,6 +79,7 @@ iscsiuio/configure iscsiuio/Makefile.in: iscsiuio/configure.ac iscsiuio/Makefile
+@@ -85,6 +86,7 @@ iscsiuio/configure iscsiuio/Makefile.in: iscsiuio/configure.ac iscsiuio/Makefile
  force: ;
  
  clean:
@@ -3914,7 +3914,7 @@ index 0000000..a21f888
 +	return rc;
 +}
 diff --git a/usr/Makefile b/usr/Makefile
-index 0203127..e4752e6 100644
+index 3bb0cb4..8ae6e07 100644
 --- a/usr/Makefile
 +++ b/usr/Makefile
 @@ -37,7 +37,7 @@ PKG_CONFIG = /usr/bin/pkg-config
@@ -3968,35 +3968,35 @@ index 199c160..d17a250 100644
  int discovery_fw(void *data, struct iface_rec *iface,
  		 struct list_head *rec_list)
 diff --git a/usr/idbm.c b/usr/idbm.c
-index 8b96146..19f7e84 100644
+index 15802c3..3184c77 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -1712,9 +1712,9 @@ int idbm_print_all_discovery(int info_level)
+@@ -1725,9 +1725,9 @@ int idbm_print_all_discovery(int info_level)
   * fn should return -1 if it skipped the rec, an ISCSI_ERR error code if
   * the operation failed or 0 if fn was run successfully.
   */
--static int idbm_for_each_iface(int *found, void *data,
--				idbm_iface_op_fn *fn,
--				char *targetname, int tpgt, char *ip, int port)
-+int idbm_for_each_iface(int *found, void *data,
-+			idbm_iface_op_fn *fn,
-+			char *targetname, int tpgt, char *ip, int port)
+-static int idbm_for_each_iface(int *found, void *data, idbm_iface_op_fn *fn,
+-			       char *targetname, int tpgt, char *ip, int port,
+-			       bool ruw_lock)
++int idbm_for_each_iface(int *found, void *data, idbm_iface_op_fn *fn,
++			char *targetname, int tpgt, char *ip, int port,
++			bool ruw_lock)
  {
  	DIR *iface_dirfd;
  	struct dirent *iface_dent;
 diff --git a/usr/idbm.h b/usr/idbm.h
-index 2b05d78..b9b1810 100644
+index 6bdfd60..c6982e4 100644
 --- a/usr/idbm.h
 +++ b/usr/idbm.h
-@@ -102,6 +102,9 @@ struct rec_op_data {
+@@ -103,6 +103,9 @@ struct rec_op_data {
  	node_rec_t *match_rec;
  	idbm_iface_op_fn *fn;
  };
-+extern int idbm_for_each_iface(int *found, void *data,
-+			       idbm_iface_op_fn *fn,
-+			       char *targetname, int tpgt, char *ip, int port);
- extern int idbm_for_each_portal(int *found, void *data,
- 				idbm_portal_op_fn *fn, char *targetname);
++extern int idbm_for_each_iface(int *found, void *data, idbm_iface_op_fn *fn,
++				char *targetname, int tpgt, char *ip, int port,
++				bool ruw_lock);
+ extern int idbm_for_each_portal(int *found, void *data, idbm_portal_op_fn *fn,
+ 				char *targetname, bool ruw_lock);
  extern int idbm_for_each_node(int *found, void *data,
 diff --git a/usr/iscsi_ipc.h b/usr/iscsi_ipc.h
 index 47857dd..fb8e965 100644

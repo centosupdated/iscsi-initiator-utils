@@ -1,31 +1,35 @@
-From b9d89091daab823eb2dc72c6c568af7897f83137 Mon Sep 17 00:00:00 2001
+From 4c6e7c0fcc6da66cf81c0714bf907762194eedf2 Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Tue, 13 Aug 2013 11:34:31 -0700
-Subject: [PATCH 02/32] idbm_rec_write, seperate old and new style writes
+Subject: [PATCH] idbm_rec_write, seperate old and new style writes
 
 Duplicates a small bit of code, but easier to understand and extened.
 ---
- usr/idbm.c | 116 +++++++++++++++++++++++++++++++++++++++++--------------------
- 1 file changed, 79 insertions(+), 37 deletions(-)
+ usr/idbm.c | 129 +++++++++++++++++++++++++++++++++++------------------
+ 1 file changed, 86 insertions(+), 43 deletions(-)
 
 diff --git a/usr/idbm.c b/usr/idbm.c
-index ab3577878e86..21ff61ab2bd8 100644
+index a7da540..2f5e309 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -2001,7 +2001,7 @@ mkdir_portal:
+@@ -2030,12 +2030,7 @@ mkdir_portal:
  	return f;
  }
  
--static int idbm_rec_write(node_rec_t *rec)
+-/*
+- * When the disable_lock param is true, the idbm_lock/idbm_unlock needs
+- * to be holt by the caller, this will avoid overwriting each other in
+- * case of updating(read-modify-write) the recs in parallel.
+- */
+-static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
 +static int idbm_rec_write_new(node_rec_t *rec)
  {
  	struct stat statb;
  	FILE *f;
-@@ -2013,38 +2013,8 @@ static int idbm_rec_write(node_rec_t *rec)
- 		log_error("Could not alloc portal");
+@@ -2048,39 +2043,8 @@ static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
  		return ISCSI_ERR_NOMEM;
  	}
--
+ 
 -	snprintf(portal, PATH_MAX, "%s", NODE_CONFIG_DIR);
 -	if (access(portal, F_OK) != 0) {
 -		if (mkdir(portal, 0660) != 0) {
@@ -50,9 +54,11 @@ index ab3577878e86..21ff61ab2bd8 100644
  		 rec->name, rec->conn[0].address, rec->conn[0].port);
 -	log_debug(5, "Looking for config file %s", portal);
 -
--	rc = idbm_lock();
--	if (rc)
--		goto free_portal;
+-	if (!disable_lock) {
+-		rc = idbm_lock();
+-		if (rc)
+-			goto free_portal;
+-	}
 -
 -	if (rec->tpgt == PORTAL_GROUP_TAG_UNKNOWN)
 -		/* drop down to old style portal as config */
@@ -60,7 +66,7 @@ index ab3577878e86..21ff61ab2bd8 100644
  
  	rc = stat(portal, &statb);
  	if (rc) {
-@@ -2065,11 +2035,11 @@ static int idbm_rec_write(node_rec_t *rec)
+@@ -2101,11 +2065,11 @@ static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
  			log_error("Could not convert %s: %s", portal,
  				  strerror(errno));
  			rc = ISCSI_ERR_IDBM;
@@ -74,7 +80,7 @@ index ab3577878e86..21ff61ab2bd8 100644
  	}
  
  mkdir_portal:
-@@ -2080,24 +2050,96 @@ mkdir_portal:
+@@ -2116,24 +2080,103 @@ mkdir_portal:
  			log_error("Could not make dir %s: %s",
  				  portal, strerror(errno));
  			rc = ISCSI_ERR_IDBM;
@@ -87,7 +93,7 @@ index ab3577878e86..21ff61ab2bd8 100644
  		 rec->name, rec->conn[0].address, rec->conn[0].port, rec->tpgt,
  		 rec->iface.name);
 -open_conf:
-+/* open_conf: */
++
  	f = fopen(portal, "w");
  	if (!f) {
  		log_error("Could not open %s: %s", portal, strerror(errno));
@@ -131,7 +137,12 @@ index ab3577878e86..21ff61ab2bd8 100644
 +	return rc;
 +}
 +
-+static int idbm_rec_write(node_rec_t *rec)
++/*
++ * When the disable_lock param is true, the idbm_lock/idbm_unlock needs
++ * to be holt by the caller, this will avoid overwriting each other in
++ * case of updating(read-modify-write) the recs in parallel.
++ */
++static int idbm_rec_write(node_rec_t *rec, bool disable_lock)
 +{
 +	char *portal;
 +	int rc = 0;
@@ -162,9 +173,11 @@ index ab3577878e86..21ff61ab2bd8 100644
 +		}
 +	}
 +
-+	rc = idbm_lock();
-+	if (rc)
-+		goto free_portal;
++	if (!disable_lock) {
++		rc = idbm_lock();
++		if (rc)
++			goto free_portal;
++	}
 +
 +	if (rec->tpgt == PORTAL_GROUP_TAG_UNKNOWN)
 +		/* old style portal as config */
@@ -172,9 +185,9 @@ index ab3577878e86..21ff61ab2bd8 100644
 +	else
 +		rc = idbm_rec_write_new(rec);
 +
- 	idbm_unlock();
+ 	if (!disable_lock)
+ 		idbm_unlock();
  free_portal:
- 	free(portal);
 -- 
-2.14.4
+2.21.0
 
