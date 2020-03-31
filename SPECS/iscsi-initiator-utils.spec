@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 11%{?dist}
+Release: 17%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -31,26 +31,6 @@ Patch145: 0145-idbm_rec_write-seperate-old-and-new-style-writes.patch
 Patch146: 0146-idbw_rec_write-pick-tpgt-from-existing-record.patch
 Patch149: 0149-update-systemd-service-files-add-iscsi.service-for-s.patch
 Patch150: 0150-iscsi-boot-related-service-file-updates.patch
-# distro specific modifications
-Patch151: 0151-update-initscripts-and-docs.patch
-Patch152: 0152-use-var-for-config.patch
-Patch153: 0153-use-red-hat-for-name.patch
-Patch154: 0154-add-libiscsi.patch
-Patch156: 0156-remove-the-offload-boot-supported-ifdef.patch
-Patch159: 0159-iscsiuio-systemd-unit-files.patch
-Patch160: 0160-use-systemctl-to-start-iscsid.patch
-Patch161: 0161-resolve-565245-multilib-issues-caused-by-doxygen.patch
-Patch162: 0162-Don-t-check-for-autostart-sessions-if-iscsi-is-not-u.patch
-Patch164: 0164-libiscsi-fix-incorrect-strncpy-use.patch
-Patch166: 0166-start-socket-listeners-on-iscsiadm-command.patch
-Patch167: 0167-Revert-iscsiadm-return-error-when-login-fails.patch
-Patch168: 0168-update-handling-of-boot-sessions.patch
-Patch169: 0169-update-iscsi.service-for-boot-session-recovery.patch
-Patch170: 0170-fix-systemd-unit-wants.patch
-Patch172: 0172-move-cleanup-to-seperate-service.patch
-Patch175: open-iscsi-2.0.876-41-vlan-setting-sync-across-ipv4-ipv6-for-be2iscsi.patch
-Patch176: 0001-enable-MaxOutstandingR2T-negotiation.patch
-
 Patch177: open-iscsi-2.0.874-30-iscsiuio-fix-dhcpv6-transaction-id-mismatch-error.patch
 Patch178: open-iscsi-2.0.874-31-iscsiuio-serialize-xmit_mutex-lock-to-prevent-iscsiuio-seg-fault.patch
 Patch179: open-iscsi-2.0.874-32-iscsiuio-allow-ARP-for-non-matching-src-and-dst-addresses.patch
@@ -78,21 +58,51 @@ Patch209: open-iscsi-2.0.875-21-tell-git-to-ignore-the-iscsiuio-binary.patch
 Patch210: open-iscsi-2.0.875-30-Cleanup-iscsiuio-master-Makefile-template.patch
 Patch211: open-iscsi-2.0.876-5-bnx2x.c-Reorder-the-includes-to-avoid-duplicate-defines-with-musl.patch
 Patch212: open-iscsi-2.0.876-6-Use-correct-size-when-copying-nic-name.patch
-Patch213: open-iscsi-2.0.876-56-iscsiuio-Release-xmit_mutex-in-error-code-path.patch
-Patch214: open-iscsi-2.0.876-57-iscsiuio-limit-retries-of-performing-dhcpv6-before-declaring-dhcp-failure.patch
-Patch215: open-iscsi-2.0.876-58-iscsiuio-Do-not-flush-tx-queue-on-each-uio-interrupt.patch
-Patch216: open-iscsi-2.0.876-59-qedi-Set-buf_size-in-case-of-ICMP-and-ARP-packet.patch
-Patch217: open-iscsi-2.0.876-60-qedi-Use-uio-BD-index-instead-on-buffer-index.patch
-Patch218: open-iscsi-2.0.876-61-iscsiuio-v0.7.8.5.patch
-Patch219: open-iscsi-2.0.876-66-Close-file-handles-when-writing-pid-files.patch
-Patch220: open-iscsi-2.0.876-66-iscsiuio-avoid-loosing-bad-rc-in-nic_nl_open.patch
-Patch221: open-iscsi-2.0.876-67-iscsiuio-fail-on-nic_nl_open-failing.patch
+Patch213: 0001-Keep-iscsi_if-in-sync-with-kernel-version.patch
+Patch214: 0001-Add-error-message-for-new-ISCSI_ERR_NOP_TIMEDOUT.patch
+Patch215: open-iscsi-2.0.876-56-iscsiuio-Release-xmit_mutex-in-error-code-path.patch
+Patch216: open-iscsi-2.0.876-57-iscsiuio-limit-retries-of-performing-dhcpv6-before-declaring-dhcp-failure.patch
+Patch217: open-iscsi-2.0.876-58-iscsiuio-Do-not-flush-tx-queue-on-each-uio-interrupt.patch
+Patch218: open-iscsi-2.0.876-59-qedi-Set-buf_size-in-case-of-ICMP-and-ARP-packet.patch
+Patch219: open-iscsi-2.0.876-60-qedi-Use-uio-BD-index-instead-on-buffer-index.patch
+Patch220: open-iscsi-2.0.876-61-iscsiuio-v0.7.8.5.patch
+Patch221: open-iscsi-2.0.876-66-Close-file-handles-when-writing-pid-files.patch
+Patch222: open-iscsi-2.0.876-66-iscsiuio-avoid-loosing-bad-rc-in-nic_nl_open.patch
+Patch223: open-iscsi-2.0.876-67-iscsiuio-fail-on-nic_nl_open-failing.patch
+Patch224: 0001-rec-update-disable-the-idbm_lock-in-read-write-when-.patch
+Patch225: 0001-iscsiuio-allow-processing-of-iscsid-requests-in-DHCP.patch
+Patch226: 0001-iscsiuio-update-version-to-0.7.8.6.patch
+Patch227: 0001-iscsid-Update-boot-gateway-information-during-sync_s.patch
+
+# distro specific modifications
+Patch351: 0151-update-initscripts-and-docs.patch
+Patch352: 0152-use-var-for-config.patch
+Patch353: 0153-use-red-hat-for-name.patch
+Patch354: 0154-add-libiscsi.patch
+Patch356: 0156-remove-the-offload-boot-supported-ifdef.patch
+Patch359: 0159-iscsiuio-systemd-unit-files.patch
+Patch360: 0160-use-systemctl-to-start-iscsid.patch
+Patch361: 0161-resolve-565245-multilib-issues-caused-by-doxygen.patch
+Patch362: 0162-Don-t-check-for-autostart-sessions-if-iscsi-is-not-u.patch
+Patch364: 0164-libiscsi-fix-incorrect-strncpy-use.patch
+Patch366: 0166-start-socket-listeners-on-iscsiadm-command.patch
+Patch367: 0167-Revert-iscsiadm-return-error-when-login-fails.patch
+Patch368: 0168-update-handling-of-boot-sessions.patch
+Patch369: 0169-update-iscsi.service-for-boot-session-recovery.patch
+Patch370: 0170-fix-systemd-unit-wants.patch
+Patch372: 0172-move-cleanup-to-seperate-service.patch
+Patch375: open-iscsi-2.0.876-41-vlan-setting-sync-across-ipv4-ipv6-for-be2iscsi.patch
+Patch376: 0001-enable-MaxOutstandingR2T-negotiation.patch
 
 # upstream removed internal open-isns, but not taking that here just yet
 # it requires repackaging isns-utils to provide a debug package
-Patch300: keep-open-isns.patch
+Patch380: keep-open-isns.patch
 # version string, needs to be updated with each build
 Patch400: 0199-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
+Patch401: 0001-Update-service-files-and-add-sd_notify-support-to-is.patch
+Patch402: 0001-restore-some-service-file-differences.patch
+Patch403: 0001-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
+Patch404: 0001-improve-systemd-service-files-for-boot-session-handl.patch
 
 BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool
 # For dir ownership
@@ -182,6 +192,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 
 %{__install} -d $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi.service $RPM_BUILD_ROOT%{_unitdir}
+%{__install} -pm 644 etc/systemd/iscsi-onboot.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi-shutdown.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.socket $RPM_BUILD_ROOT%{_unitdir}
@@ -211,7 +222,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 %post
 /sbin/ldconfig
 
-%systemd_post iscsi.service iscsi-shutdown.service iscsid.service iscsid.socket
+%systemd_post iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 if [ $1 -eq 1 ]; then
 	if [ ! -f %{_sysconfdir}/iscsi/initiatorname.iscsi ]; then
@@ -219,6 +230,7 @@ if [ $1 -eq 1 ]; then
 	fi
 	# enable socket activation and persistant session startup by default
 	/bin/systemctl enable iscsi.service >/dev/null 2>&1 || :
+	/bin/systemctl enable iscsi-onboot.service >/dev/null 2>&1 || :
 	/bin/systemctl enable iscsid.socket >/dev/null 2>&1 || :
 	/bin/systemctl start iscsid.socket >/dev/null 2>&1 || :
 fi
@@ -232,7 +244,7 @@ if [ $1 -eq 1 ]; then
 fi
 
 %preun
-%systemd_preun iscsi.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_preun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
 
 %preun iscsiuio
 %systemd_preun iscsiuio.service iscsiuio.socket
@@ -281,6 +293,7 @@ fi
 %ghost %{_var}/lock/iscsi
 %ghost %{_var}/lock/iscsi/lock
 %{_unitdir}/iscsi.service
+%{_unitdir}/iscsi-onboot.service
 %{_unitdir}/iscsi-shutdown.service
 %{_unitdir}/iscsid.service
 %{_unitdir}/iscsid.socket
@@ -313,7 +326,28 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
-* Wed Mar 06 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-12
+* Mon Oct 28 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-17
+- 1518367 boot from iSCSI not establishing all sessions persistently
+- 1667965 A manual restart of iscsi.service modifies records node.startup value
+
+* Thu Oct 17 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-16
+- upstream iscsiuio/configure.ac changes were breaking build hardening
+
+* Wed Oct 16 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-15
+- 1396651 Update service files, support sd_notify instead of pid files, stop forking
+
+* Wed Sep 11 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-14
+- 1598647 update boot gateway information during sync_session
+
+* Fri Aug 23 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-13
+- 1724579 iscsiuio update, allow processing requests in DHCP failure condition
+
+* Tue Aug 20 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-12
+- 1389071 handle newer ISCSI_ERR_NOP_TIMEDOUT code from the kernel
+- 1624670 Login negotiation failed due to CHAP_N values do not match
+          (rec update race condition)
+
+* Wed Mar 06 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-11
 - 1649401, 1649413 iscsiuio updates
 
 * Wed Aug 29 2018 Chris Leech <cleech@redhat.com> - 6.2.0.874-10
