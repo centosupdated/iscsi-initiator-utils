@@ -1,7 +1,7 @@
-From 2e6f564ebb3c85cb9a457d282b845374776a54ae Mon Sep 17 00:00:00 2001
+From 6602f08bfcc2b2e75d1a58671cb160c96cf2d99b Mon Sep 17 00:00:00 2001
 From: Chris Leech <cleech@redhat.com>
 Date: Mon, 19 Nov 2012 16:37:13 -0800
-Subject: [PATCH 06/32] update initscripts and docs
+Subject: [PATCH] update initscripts and docs
 
 ---
  README          | 10 ++++------
@@ -10,7 +10,7 @@ Subject: [PATCH 06/32] update initscripts and docs
  3 files changed, 18 insertions(+), 17 deletions(-)
 
 diff --git a/README b/README
-index 2499d9a7b638..c05814a2593b 100644
+index 2499d9a..c05814a 100644
 --- a/README
 +++ b/README
 @@ -77,11 +77,6 @@ the cache sync command will fail.
@@ -45,7 +45,7 @@ index 2499d9a7b638..c05814a2593b 100644
  --------
  
 diff --git a/etc/iscsid.conf b/etc/iscsid.conf
-index fee11482a09b..3539ac4cd578 100644
+index 70985af..2f3a28c 100644
 --- a/etc/iscsid.conf
 +++ b/etc/iscsid.conf
 @@ -19,7 +19,7 @@
@@ -105,10 +105,10 @@ index fee11482a09b..3539ac4cd578 100644
  # For multipath configurations, you may want more than one session to be
  # created on each iface record.  If node.session.nr_sessions is greater
 diff --git a/usr/idbm.c b/usr/idbm.c
-index cd705fa2b033..0aa3870a76fd 100644
+index a2332cc..aed08f2 100644
 --- a/usr/idbm.c
 +++ b/usr/idbm.c
-@@ -518,9 +518,13 @@ idbm_recinfo_node(node_rec_t *r, recinfo_t *ri)
+@@ -521,9 +521,13 @@ idbm_recinfo_node(node_rec_t *r, recinfo_t *ri)
  				 IDBM_SHOW, "None", "CRC32C", "CRC32C,None",
  				 "None,CRC32C", num, 1);
  		sprintf(key, CONN_DATA_DIGEST, i);
@@ -123,5 +123,5 @@ index cd705fa2b033..0aa3870a76fd 100644
  		__recinfo_int_o2(key, ri, r, conn[i].iscsi.IFMarker, IDBM_SHOW,
  				"No", "Yes", num, 1);
 -- 
-2.14.4
+2.21.0
 

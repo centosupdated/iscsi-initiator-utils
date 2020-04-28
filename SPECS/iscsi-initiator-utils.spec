@@ -1,6 +1,6 @@
 %global open_iscsi_version	2.0
-%global open_iscsi_build	877
-%global commit0			f71581bd641dc26d330cb8b97e5ec272dd08f811
+%global open_iscsi_build	878
+%global commit0			d791ce020673381cf3b559866d1f61e0411126a6
 %global shortcommit0		%(c=%{commit0}; echo ${c:0:7})
 
 %if 0%{?rhel} > 7
@@ -13,7 +13,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 1.git%{shortcommit0}%{?dist}
+Release: 4.git%{shortcommit0}%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -22,25 +22,31 @@ Source4: 04-iscsi
 Source5: iscsi-tmpfiles.conf
 
 Patch0001: 0001-service-file-tweaks.patch
-Patch0002: 0001-fix-iscsiuio-build-with-libsystemd.patch
-Patch0003: 0001-idmb_rec_write-check-for-tpgt-first.patch
-Patch0004: 0002-idbm_rec_write-seperate-old-and-new-style-writes.patch
-Patch0005: 0003-idbw_rec_write-pick-tpgt-from-existing-record.patch
-Patch0006: 0006-update-initscripts-and-docs.patch
-Patch0007: 0007-use-var-for-config.patch
-Patch0008: 0008-use-red-hat-for-name.patch
-Patch0009: 0009-libiscsi.patch
-Patch0010: 0010-remove-the-offload-boot-supported-ifdef.patch
-Patch0011: 0013-Revert-iscsiadm-return-error-when-login-fails.patch
-Patch0012: 0018-Add-macros-to-release-GIL-lock.patch
-Patch0013: 0019-libiscsi-introduce-sessions-API.patch
-Patch0014: 0020-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
-Patch0015: 0021-libiscsi-fix-discovery-request-timeout-regression.patch
-Patch0016: 0022-libiscsi-format-security-build-errors.patch
-Patch0017: 0023-libiscsi-fix-build-to-use-libopeniscsiusr.patch
-Patch0018: 0024-dont-install-scripts.patch
-Patch0019: 0028-use-var-lib-iscsi-in-libopeniscsiusr.patch
-Patch0099: 0001-Coverity-scan-fixes.patch
+Patch0002: 0002-idmb_rec_write-check-for-tpgt-first.patch
+Patch0003: 0003-idbm_rec_write-seperate-old-and-new-style-writes.patch
+Patch0004: 0004-idbw_rec_write-pick-tpgt-from-existing-record.patch
+Patch0005: 0005-update-initscripts-and-docs.patch
+Patch0006: 0006-use-var-for-config.patch
+Patch0007: 0007-use-red-hat-for-name.patch
+Patch0008: 0008-libiscsi.patch
+Patch0009: 0009-Add-macros-to-release-GIL-lock.patch
+Patch0010: 0010-libiscsi-introduce-sessions-API.patch
+Patch0011: 0011-libiscsi-fix-discovery-request-timeout-regression.patch
+Patch0012: 0012-libiscsi-format-security-build-errors.patch
+Patch0013: 0013-libiscsi-fix-build-to-use-libopeniscsiusr.patch
+Patch0014: 0014-libiscsi-fix-build-against-latest-upstream-again.patch
+Patch0015: 0015-remove-the-offload-boot-supported-ifdef.patch
+Patch0016: 0016-Revert-iscsiadm-return-error-when-login-fails.patch
+Patch0017: 0017-dont-install-scripts.patch
+Patch0018: 0018-use-var-lib-iscsi-in-libopeniscsiusr.patch
+Patch0019: 0019-Coverity-scan-fixes.patch
+Patch0020: 0020-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
+Patch0021: 0021-improve-systemd-service-files-for-boot-session-handl.patch
+Patch0022: 0022-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
+Patch0023: 0001-configuration-support-for-CHAP-algorithms.patch
+Patch0024: 0001-Fix-bug-with-libopeniscsiusr.pc.patch
+Patch0025: 0001-enable-all-CHAP-digest-functions-by-default.patch
+Patch0026: 0001-Revert-Out-of-bounds-read-Overrunning-array-of-8-2-b.patch
 
 BuildRequires: flex bison doxygen kmod-devel systemd-units
 BuildRequires: autoconf automake libtool libmount-devel openssl-devel
@@ -106,7 +112,7 @@ developing applications that use %{name}.
 %{?python_provide:%python_provide python2-%{name}}
 Summary: Python %{python2_version} bindings to %{name}
 Group: Development/Libraries
-
+Requires: %{name} = %{version}-%{release}
 BuildRequires: python2-devel
 BuildRequires: python2-setuptools
 
@@ -119,7 +125,7 @@ libiscsi interface for interacting with %{name}
 %{?python_provide:%python_provide python3-%{name}}
 Summary: Python %{python3_version} bindings to %{name}
 Group: Development/Libraries
-
+Requires: %{name} = %{version}-%{release}
 BuildRequires: python3-devel
 BuildRequires: python3-setuptools
 
@@ -142,7 +148,7 @@ autoreconf --install
 %{configure}
 cd ..
 
-%{__make} OPTFLAGS="%{optflags} %{?__global_ldflags} -DUSE_KMOD -lkmod"
+%{__make} OPTFLAGS="%{optflags} %{?__global_ldflags}"
 pushd libiscsi
 %if %{with python2}
 %py2_build
@@ -179,6 +185,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 
 %{__install} -d $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi.service $RPM_BUILD_ROOT%{_unitdir}
+%{__install} -pm 644 etc/systemd/iscsi-onboot.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi-shutdown.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.socket $RPM_BUILD_ROOT%{_unitdir}
@@ -215,7 +222,7 @@ popd
 %post
 /sbin/ldconfig
 
-%systemd_post iscsi.service iscsi-shutdown.service iscsid.service iscsid.socket
+%systemd_post iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 if [ $1 -eq 1 ]; then
 	if [ ! -f %{_sysconfdir}/iscsi/initiatorname.iscsi ]; then
@@ -223,6 +230,7 @@ if [ $1 -eq 1 ]; then
 	fi
 	# enable socket activation and persistant session startup by default
 	/bin/systemctl enable iscsi.service >/dev/null 2>&1 || :
+	/bin/systemctl enable iscsi-onboot.service >/dev/null 2>&1 || :
 	/bin/systemctl enable iscsid.socket >/dev/null 2>&1 || :
 fi
 
@@ -234,17 +242,17 @@ if [ $1 -eq 1 ]; then
 fi
 
 %preun
-%systemd_preun iscsi.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_preun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
 
 %preun iscsiuio
 %systemd_preun iscsiuio.service iscsiuio.socket
 
 %postun
 /sbin/ldconfig
-%systemd_postun
+%systemd_postun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
 
 %postun iscsiuio
-%systemd_postun
+%systemd_postun iscsiuio.service iscsiuio.socket
 
 %triggerun -- iscsi-initiator-utils < 6.2.0.873-25
 # prior to 6.2.0.873-24 iscsi.service was missing a Wants=remote-fs-pre.target
@@ -271,6 +279,11 @@ if [ $1 -gt 0 ]; then
     systemctl start iscsi-shutdown.service >/dev/null 2>&1 || :
 fi
 
+%triggerpostun -- iscsi-initiator-utils < 6.2.0.878-4
+# added in 6.2.0.878-0, needs to be enabled during an upgrade
+if [ $1 -gt 0 ]; then
+	/bin/systemctl enable iscsi-onboot.service >/dev/null 2>&1 || :
+fi
 
 %files
 %doc README
@@ -284,6 +297,7 @@ fi
 %ghost %{_var}/lock/iscsi
 %ghost %{_var}/lock/iscsi/lock
 %{_unitdir}/iscsi.service
+%{_unitdir}/iscsi-onboot.service
 %{_unitdir}/iscsi-shutdown.service
 %{_unitdir}/iscsid.service
 %{_unitdir}/iscsid.socket
@@ -342,6 +356,23 @@ fi
 %{python3_sitearch}/*
 
 %changelog
+* Tue Mar 24 2020 Chris Leech <cleech@redhat.com> - 6.2.0.878-3.gitd791ce0
+- 1801577 new service file not enabled on upgrade, spec change to use triggers for that
+
+* Mon Feb 17 2020 Chris Leech <cleech@redhat.com> - 6.2.0.878-3.gitd791ce0
+- 1801577 missing spec file changes from 6.2.0.878-0 causing iSCSI boot regression
+
+* Mon Jan 20 2020 Chris Leech <cleech@redhat.com> - 6.2.0.878-2.gitd791ce0
+- 1786015 fix IPv6 discovery regression in iscsiuio
+
+* Wed Jan 08 2020 Chris Leech <cleech@redhat.com> - 6.2.0.878-1.gitd791ce0
+- 1788233 added node.session.auth.chap_algs configuration setting
+
+* Thu Nov 07 2019 Chris Leech <cleech@redhat.com> - 6.2.0.878-0.gitd791ce0
+- 1761940 iSCSI CHAP authentication not function with FIPS enabled
+- Service file improvements forward ported from RHEL 7.8
+- various static analysis fixes from upstream
+
 * Wed Jun 05 2019 Chris Leech <cleech@redhat.com> - 6.2.0.877-1.gitf71581b
 - fix Covscan reported issues from upstream patches
 

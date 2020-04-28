@@ -1,7 +1,7 @@
-From bd26fd7e7f91e5c4c6903c3d7e1a375a14261a48 Mon Sep 17 00:00:00 2001
+From 3df19ccba0af40da8cdb15c41e1bcd08ce25fbd9 Mon Sep 17 00:00:00 2001
 From: Jiri Konecny <jkonecny@redhat.com>
 Date: Mon, 11 May 2015 13:16:26 +0200
-Subject: [PATCH 18/32] Add macros to release GIL lock
+Subject: [PATCH] Add macros to release GIL lock
 
 Other threads are blocked when GIL is not released before the time consuming
 functions.
@@ -10,7 +10,7 @@ functions.
  1 file changed, 13 insertions(+), 3 deletions(-)
 
 diff --git a/libiscsi/pylibiscsi.c b/libiscsi/pylibiscsi.c
-index 88008538f04f..40b59553a28e 100644
+index 8800853..40b5955 100644
 --- a/libiscsi/pylibiscsi.c
 +++ b/libiscsi/pylibiscsi.c
 @@ -364,8 +364,13 @@ static PyObject *PyIscsiNode_str(PyObject *self)
@@ -52,5 +52,5 @@ index 88008538f04f..40b59553a28e 100644
  				libiscsi_get_error_string(context));
  		return NULL;
 -- 
-2.14.4
+2.21.0
 

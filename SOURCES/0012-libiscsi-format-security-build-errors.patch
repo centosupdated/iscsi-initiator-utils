@@ -1,14 +1,14 @@
-From 1b2b6b683bd7ca3a7030889daf8c326dda797319 Mon Sep 17 00:00:00 2001
+From 3040b7530eda1ab5625d76783dc7b8cf595a0ef0 Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Tue, 28 Feb 2017 10:06:42 -0800
-Subject: [PATCH 22/32] libiscsi format-security build errors
+Subject: [PATCH] libiscsi format-security build errors
 
 ---
  libiscsi/libiscsi.c | 5 +++--
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/libiscsi/libiscsi.c b/libiscsi/libiscsi.c
-index bb17dfcafded..7003388e3346 100644
+index bb17dfc..7003388 100644
 --- a/libiscsi/libiscsi.c
 +++ b/libiscsi/libiscsi.c
 @@ -177,7 +177,8 @@ int libiscsi_discover_sendtargets(struct libiscsi_context *context,
@@ -31,5 +31,5 @@ index bb17dfcafded..7003388e3346 100644
  	}
  
 -- 
-2.14.4
+2.21.0
 
