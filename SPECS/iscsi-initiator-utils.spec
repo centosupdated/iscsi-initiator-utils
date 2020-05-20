@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 14%{?dist}
+Release: 17%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -99,6 +99,10 @@ Patch376: 0001-enable-MaxOutstandingR2T-negotiation.patch
 Patch380: keep-open-isns.patch
 # version string, needs to be updated with each build
 Patch400: 0199-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
+Patch401: 0001-Update-service-files-and-add-sd_notify-support-to-is.patch
+Patch402: 0001-restore-some-service-file-differences.patch
+Patch403: 0001-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
+Patch404: 0001-improve-systemd-service-files-for-boot-session-handl.patch
 
 BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool
 # For dir ownership
@@ -188,6 +192,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 
 %{__install} -d $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi.service $RPM_BUILD_ROOT%{_unitdir}
+%{__install} -pm 644 etc/systemd/iscsi-onboot.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsi-shutdown.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.service $RPM_BUILD_ROOT%{_unitdir}
 %{__install} -pm 644 etc/systemd/iscsid.socket $RPM_BUILD_ROOT%{_unitdir}
@@ -217,7 +222,7 @@ touch $RPM_BUILD_ROOT/var/lock/iscsi/lock
 %post
 /sbin/ldconfig
 
-%systemd_post iscsi.service iscsi-shutdown.service iscsid.service iscsid.socket
+%systemd_post iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 if [ $1 -eq 1 ]; then
 	if [ ! -f %{_sysconfdir}/iscsi/initiatorname.iscsi ]; then
@@ -225,6 +230,7 @@ if [ $1 -eq 1 ]; then
 	fi
 	# enable socket activation and persistant session startup by default
 	/bin/systemctl enable iscsi.service >/dev/null 2>&1 || :
+	/bin/systemctl enable iscsi-onboot.service >/dev/null 2>&1 || :
 	/bin/systemctl enable iscsid.socket >/dev/null 2>&1 || :
 	/bin/systemctl start iscsid.socket >/dev/null 2>&1 || :
 fi
@@ -238,7 +244,7 @@ if [ $1 -eq 1 ]; then
 fi
 
 %preun
-%systemd_preun iscsi.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_preun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
 
 %preun iscsiuio
 %systemd_preun iscsiuio.service iscsiuio.socket
@@ -287,6 +293,7 @@ fi
 %ghost %{_var}/lock/iscsi
 %ghost %{_var}/lock/iscsi/lock
 %{_unitdir}/iscsi.service
+%{_unitdir}/iscsi-onboot.service
 %{_unitdir}/iscsi-shutdown.service
 %{_unitdir}/iscsid.service
 %{_unitdir}/iscsid.socket
@@ -319,6 +326,16 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Mon Oct 28 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-17
+- 1518367 boot from iSCSI not establishing all sessions persistently
+- 1667965 A manual restart of iscsi.service modifies records node.startup value
+
+* Thu Oct 17 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-16
+- upstream iscsiuio/configure.ac changes were breaking build hardening
+
+* Wed Oct 16 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-15
+- 1396651 Update service files, support sd_notify instead of pid files, stop forking
+
 * Wed Sep 11 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-14
 - 1598647 update boot gateway information during sync_session
 
