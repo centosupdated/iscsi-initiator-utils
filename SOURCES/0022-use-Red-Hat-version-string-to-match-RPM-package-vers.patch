@@ -16,7 +16,7 @@ index 615f533..a1f6cc2 100644
   * some other maintainer could merge a patch without going through us
   */
 -#define ISCSI_VERSION_STR	"2.0-878"
-+#define ISCSI_VERSION_STR	"6.2.0.878-0"
++#define ISCSI_VERSION_STR	"6.2.0.878-2"
  #define ISCSI_VERSION_FILE	"/sys/module/scsi_transport_iscsi/version"
  
  #endif
