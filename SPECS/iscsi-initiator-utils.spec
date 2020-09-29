@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 17%{?dist}
+Release: 19%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -104,7 +104,12 @@ Patch402: 0001-restore-some-service-file-differences.patch
 Patch403: 0001-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
 Patch404: 0001-improve-systemd-service-files-for-boot-session-handl.patch
 
-BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool
+Patch500: 0500-CHAP-SHA-1-SHA-256-SHA3-256-via-OpenSSL-s-libcrypto.patch
+Patch501: 0501-configuration-support-for-CHAP-algorithms.patch
+Patch502: 0502-CHAP-FIPS-backport-fixups.patch
+Patch503: 0503-fix-libiscsi-after-adding-libcrypto-requirement.patch
+
+BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool openssl-devel
 # For dir ownership
 Requires: %{name}-iscsiuio >= %{version}-%{release}
 Requires(post): systemd
@@ -244,17 +249,17 @@ if [ $1 -eq 1 ]; then
 fi
 
 %preun
-%systemd_preun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsiuio.service iscsid.socket iscsiuio.socket
+%systemd_preun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 %preun iscsiuio
 %systemd_preun iscsiuio.service iscsiuio.socket
 
 %postun
 /sbin/ldconfig
-%systemd_postun
+%systemd_postun iscsi.service iscsi-onboot.service iscsi-shutdown.service iscsid.service iscsid.socket
 
 %postun iscsiuio
-%systemd_postun
+%systemd_postun iscsiuio.service iscsiuio.socket
 
 %triggerun -- iscsi-initiator-utils < 6.2.0.873-22
 # prior to 6.2.0.873-22 iscsi.service was missing a Wants=remote-fs-pre.target
@@ -326,6 +331,12 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Thu Jul 02 2020 Chris Leech <cleech@redhat.com> - 6.2.0.874-19
+- 1851250 fix libiscsi for libcrypto requirement
+
+* Tue May 12 2020 Chris Leech <cleech@redhat.com> - 6.2.0.874-18
+- 1809945 backport new CHAP modes for FIPS environments (SHA1 and SHA256 only, no SHA3 in OpenSSL-1.0.2)
+
 * Mon Oct 28 2019 Chris Leech <cleech@redhat.com> - 6.2.0.874-17
 - 1518367 boot from iSCSI not establishing all sessions persistently
 - 1667965 A manual restart of iscsi.service modifies records node.startup value
