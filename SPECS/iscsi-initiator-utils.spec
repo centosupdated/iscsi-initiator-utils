@@ -13,7 +13,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 4.git%{shortcommit0}%{?dist}
+Release: 5.git%{shortcommit0}%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -45,7 +45,6 @@ Patch0021: 0021-improve-systemd-service-files-for-boot-session-handl.patch
 Patch0022: 0022-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 Patch0023: 0001-configuration-support-for-CHAP-algorithms.patch
 Patch0024: 0001-Fix-bug-with-libopeniscsiusr.pc.patch
-Patch0025: 0001-enable-all-CHAP-digest-functions-by-default.patch
 Patch0026: 0001-Revert-Out-of-bounds-read-Overrunning-array-of-8-2-b.patch
 
 BuildRequires: flex bison doxygen kmod-devel systemd-units
@@ -356,6 +355,11 @@ fi
 %{python3_sitearch}/*
 
 %changelog
+* Thu Aug 20 2020 Chris Leech - 6.2.0.878-5.gitd791ce0
+- 1849931, 1869438 go back to MD5 CHAP only by default
+  new CHAP modes can cause issue with some targets,
+  so SHA1/SHA256/SHA3-256 modes must be configured to enable now
+
 * Tue Mar 24 2020 Chris Leech <cleech@redhat.com> - 6.2.0.878-3.gitd791ce0
 - 1801577 new service file not enabled on upgrade, spec change to use triggers for that
 
