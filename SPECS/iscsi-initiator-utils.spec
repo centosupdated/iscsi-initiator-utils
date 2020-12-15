@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 19%{?dist}
+Release: 20%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -108,6 +108,7 @@ Patch500: 0500-CHAP-SHA-1-SHA-256-SHA3-256-via-OpenSSL-s-libcrypto.patch
 Patch501: 0501-configuration-support-for-CHAP-algorithms.patch
 Patch502: 0502-CHAP-FIPS-backport-fixups.patch
 Patch503: 0503-fix-libiscsi-after-adding-libcrypto-requirement.patch
+Patch504: 0504-iscsiadm-buffer-overflow-regression-when-discovering.patch
 
 BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool openssl-devel
 # For dir ownership
@@ -331,6 +332,9 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Wed Sep 30 2020 Chris Leech <cleech@redhat.com> - 6.2.0.874-20
+- 1881245 iscsiadm regression when discovering many targets at once
+
 * Thu Jul 02 2020 Chris Leech <cleech@redhat.com> - 6.2.0.874-19
 - 1851250 fix libiscsi for libcrypto requirement
 
