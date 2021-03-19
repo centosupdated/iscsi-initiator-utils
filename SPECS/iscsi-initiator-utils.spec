@@ -13,7 +13,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 0.git%{shortcommit0}%{?dist}
+Release: 1.git%{shortcommit0}%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -44,6 +44,9 @@ Patch0020: 0020-fix-upstream-build-breakage-of-iscsiuio-LDFLAGS.patch
 Patch0021: 0021-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
 Patch0022: 0022-iscsi_if.h-replace-zero-length-array-with-flexible-a.patch
 Patch0023: 0023-stop-using-Werror-for-now.patch
+Patch0024: 0024-libopeniscsiusr-fix-error-messages.patch
+Patch0025: 0025-libopeniscsiusr-skip-over-removed-sessions.patch
+Patch0026: 0026-libopeniscsiusr-dont-error-loudly-if-a-session-isn-t.patch
 
 BuildRequires: flex bison doxygen kmod-devel systemd-units
 BuildRequires: autoconf automake libtool libmount-devel openssl-devel
@@ -362,6 +365,9 @@ fi
 %{python3_sitearch}/*
 
 %changelog
+* Fri Mar 12 2021 Chris Leech <cleech@redhat.com> - 6.2.1.2-1.gita8fcb37
+- 1924768 iscsiadm -m sessions fails when racing against session login/logout
+
 * Thu Aug 20 2020 Chris Leech - 6.2.0.878-5.gitd791ce0
 - 1849931, 1869438 go back to MD5 CHAP only by default
   new CHAP modes can cause issue with some targets,
