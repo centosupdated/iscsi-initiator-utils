@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 20%{?dist}
+Release: 21%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -296,8 +296,8 @@ fi
 %dir %{_sharedstatedir}/iscsi/slp
 %dir %{_sharedstatedir}/iscsi/ifaces
 %dir %{_sharedstatedir}/iscsi/send_targets
-%ghost %{_var}/lock/iscsi
-%ghost %{_var}/lock/iscsi/lock
+%ghost %attr(0700, -, -) %{_var}/lock/iscsi
+%ghost %attr(0600, -, -) %{_var}/lock/iscsi/lock
 %{_unitdir}/iscsi.service
 %{_unitdir}/iscsi-onboot.service
 %{_unitdir}/iscsi-shutdown.service
@@ -332,6 +332,9 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Mon Aug 09 2021 Chris Leech <cleech@redhat.com> - 6.2.0.874-21
+- 1989972 set proper attr in rpm db for lockfiles, fixes rpm verificiation warning
+
 * Wed Sep 30 2020 Chris Leech <cleech@redhat.com> - 6.2.0.874-20
 - 1881245 iscsiadm regression when discovering many targets at once
 
