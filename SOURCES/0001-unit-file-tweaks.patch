@@ -1,16 +1,16 @@
-From 0a6af5e7283ed2733753998043adac090ef12dd0 Mon Sep 17 00:00:00 2001
+From 28e3ef5c630b8433eaad176a53c98af05a994f36 Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Tue, 4 Jun 2019 13:23:32 -0700
-Subject: [PATCH] unit file tweaks
+Subject: [PATCH 01/23] unit file tweaks
 
 ---
  etc/systemd/iscsi-mark-root-nodes  | 34 ++++++++++++++++++++++++++++++
  etc/systemd/iscsi-onboot.service   | 15 +++++++++++++
  etc/systemd/iscsi-shutdown.service | 15 +++++++++++++
  etc/systemd/iscsi.service          | 16 +++++++-------
- etc/systemd/iscsid.service         |  3 +--
+ etc/systemd/iscsid.service         |  6 ++----
  etc/systemd/iscsiuio.service       |  4 +---
- 6 files changed, 74 insertions(+), 13 deletions(-)
+ 6 files changed, 75 insertions(+), 15 deletions(-)
  create mode 100755 etc/systemd/iscsi-mark-root-nodes
  create mode 100644 etc/systemd/iscsi-onboot.service
  create mode 100644 etc/systemd/iscsi-shutdown.service
@@ -98,45 +98,48 @@ index 0000000..caee933
 +ExecStart=-/usr/bin/true
 +ExecStop=-/usr/sbin/iscsiadm -m node --logoutall=all
 diff --git a/etc/systemd/iscsi.service b/etc/systemd/iscsi.service
-index 2f2bf81..175cb2c 100644
+index 5e394b9..26e557d 100644
 --- a/etc/systemd/iscsi.service
 +++ b/etc/systemd/iscsi.service
-@@ -1,18 +1,18 @@
+@@ -1,17 +1,17 @@
  [Unit]
  Description=Login and scanning of iSCSI devices
  Documentation=man:iscsiadm(8) man:iscsid(8)
 -Before=remote-fs.target
--After=network.target network-online.target
--After=iscsid.service iscsi-init.service
+-After=network-online.target iscsid.service
 -Requires=iscsid.socket iscsi-init.service
+-Wants=network-online.target
 +DefaultDependencies=no
 +Before=remote-fs-pre.target
 +After=network.target network-online.target iscsid.service iscsiuio.service systemd-remount-fs.service
-+Wants=remote-fs-pre.target iscsi-shutdown.service
++Wants=network-online.target remote-fs-pre.target iscsi-shutdown.service
 +ConditionDirectoryNotEmpty=/var/lib/iscsi/nodes
  
  [Service]
  Type=oneshot
--ExecStart=/sbin/iscsiadm -m node --loginall=automatic
+-ExecStart=/sbin/iscsiadm -m node --loginall=automatic -W
 -ExecStop=/sbin/iscsiadm -m node --logoutall=automatic
 -ExecStop=/sbin/iscsiadm -m node --logoutall=manual
 -SuccessExitStatus=21 15
- RemainAfterExit=true
 +ExecStart=-/usr/sbin/iscsiadm -m node --loginall=automatic
 +ExecReload=-/usr/sbin/iscsiadm -m node --loginall=automatic
 +SuccessExitStatus=21
+ RemainAfterExit=true
  
  [Install]
- WantedBy=remote-fs.target
 diff --git a/etc/systemd/iscsid.service b/etc/systemd/iscsid.service
-index 648ceea..28402fb 100644
+index 3fd7dd3..3958dae 100644
 --- a/etc/systemd/iscsid.service
 +++ b/etc/systemd/iscsid.service
-@@ -4,12 +4,11 @@ Documentation=man:iscsid(8) man:iscsiuio(8) man:iscsiadm(8)
+@@ -2,15 +2,13 @@
+ Description=Open-iSCSI
+ Documentation=man:iscsid(8) man:iscsiuio(8) man:iscsiadm(8)
  DefaultDependencies=no
- After=network.target iscsiuio.service
+-After=network-online.target iscsiuio.service iscsi-init.service
++After=network.target network-online.target iscsiuio.service
  Before=remote-fs-pre.target
 -Wants=remote-fs-pre.target
+-Requires=iscsi-init.service
  
  [Service]
  Type=notify
@@ -170,5 +173,5 @@ index 923e019..fc0be93 100644
  Restart=on-failure
  
 -- 
-2.26.2
+2.31.1
 
