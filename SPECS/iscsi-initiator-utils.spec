@@ -4,7 +4,7 @@
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
 Version: 6.%{open_iscsi_version}.%{open_iscsi_build}
-Release: 21%{?dist}
+Release: 22%{?dist}
 Group: System Environment/Daemons
 License: GPLv2+
 URL: http://www.open-iscsi.org
@@ -109,6 +109,7 @@ Patch501: 0501-configuration-support-for-CHAP-algorithms.patch
 Patch502: 0502-CHAP-FIPS-backport-fixups.patch
 Patch503: 0503-fix-libiscsi-after-adding-libcrypto-requirement.patch
 Patch504: 0504-iscsiadm-buffer-overflow-regression-when-discovering.patch
+Patch505: 0001-missing-break-causing-segfault-with-case-sensitive-c.patch
 
 BuildRequires: flex bison python-devel doxygen kmod-devel systemd-devel libmount-devel autoconf automake libtool openssl-devel
 # For dir ownership
@@ -332,6 +333,9 @@ fi
 %{_includedir}/libiscsi.h
 
 %changelog
+* Thu Oct 07 2021 Chris Leech <cleech@redhat.com> - 6.2.0.874-22
+- 1946578 fix segfault on case mismatch in config/record file
+
 * Mon Aug 09 2021 Chris Leech <cleech@redhat.com> - 6.2.0.874-21
 - 1989972 set proper attr in rpm db for lockfiles, fixes rpm verificiation warning
 

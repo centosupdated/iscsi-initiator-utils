@@ -1,0 +1,25 @@
+From 94204171c765a9e95139a0eb788f058ac2e4e0da Mon Sep 17 00:00:00 2001
+From: rpm-build <rpm-build>
+Date: Thu, 7 Oct 2021 10:57:54 -0700
+Subject: [PATCH 1/1] missing break causing segfault with case sensitive config
+ file issues
+
+---
+ usr/idbm.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/usr/idbm.c b/usr/idbm.c
+index 0862d29..2274a67 100644
+--- a/usr/idbm.c
++++ b/usr/idbm.c
+@@ -1072,6 +1072,7 @@ setup_passwd_len:
+ 						goto updated;
+ 					}
+ 				}
++				break;
+ 			case TYPE_INT_LIST:
+ 				if (!info[i].data)
+ 					continue;
+-- 
+2.33.0
+
